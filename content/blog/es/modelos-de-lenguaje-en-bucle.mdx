@@ -1,0 +1,656 @@
+---
+slug: modelos-de-lenguaje-en-bucle
+title: "Modelos de lenguaje en bucle: más profundidad sin más parámetros"
+date: "2026-11-28"
+minutes: 23
+summary: "Un modelo en bucle pasa el mismo bloque de capas varias veces por cada token: calcula como un modelo más profundo con los parámetros de uno pequeño. Qué es, cómo se entrena, en qué se diferencia de razonar por escrito, cuántas vueltas convienen, qué dicen los números de Ouro, Huginn y compañía, cuándo compensa y cuándo no, y hacia dónde apunta la investigación."
+draft: false
+reading:
+  - kind: paper
+    title: "Scaling Latent Reasoning via Looped Language Models"
+    authors: "Rui-Jie Zhu y otros"
+    year: "2025"
+    venue: "arXiv"
+    lang: en
+    url: "https://arxiv.org/abs/2510.25741"
+    note: "Ouro, el modelo en bucle más grande entrenado desde cero hasta ahora. Las tablas 10 a 13 tienen los aciertos vuelta a vuelta, y la sección 6 separa lo que el bucle mejora (usar lo que sabe) de lo que no (cuánto sabe)."
+  - kind: paper
+    title: "Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach"
+    authors: "Jonas Geiping, Sean McLeish, Neel Jain y otros"
+    year: "2025"
+    venue: "arXiv"
+    lang: en
+    url: "https://arxiv.org/abs/2502.05171"
+    note: "Huginn, con preludio, núcleo y coda. La sección 4.3 cuenta los dos entrenamientos fallidos antes del bueno, y la 6, cómo salir antes, compartir la caché y especular sin entrenar nada más."
+  - kind: paper
+    title: "Universal Transformers"
+    authors: "Mostafa Dehghani, Stephan Gouws, Oriol Vinyals, Jakob Uszkoreit y Łukasz Kaiser"
+    year: "2019"
+    venue: "ICLR 2019"
+    lang: en
+    url: "https://arxiv.org/abs/1807.03819"
+    note: "El origen de la idea en los transformers: el mismo bloque repetido en profundidad y una regla aprendida para que cada posición decida cuándo parar. El apéndice C tiene el código de esa regla."
+  - kind: paper
+    title: "ALBERT: A Lite BERT for Self-supervised Learning of Language Representations"
+    authors: "Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma y Radu Soricut"
+    year: "2020"
+    venue: "ICLR 2020"
+    lang: en
+    url: "https://arxiv.org/abs/1909.11942"
+    note: "Compartir los pesos entre capas para ahorrar parámetros, no para calcular más. La tabla 2 enseña la otra cara: el modelo más grande tiene menos parámetros que BERT y es tres veces más lento."
+  - kind: paper
+    title: "Looped Transformers as Programmable Computers"
+    authors: "Angeliki Giannou, Shashank Rajput, Jy-yong Sohn, Kangwook Lee, Jason D. Lee y Dimitris Papailiopoulos"
+    year: "2023"
+    venue: "ICML 2023"
+    lang: en
+    url: "https://arxiv.org/abs/2301.13196"
+    note: "Un transformer de menos de 13 capas, con los pesos puestos a mano y en bucle, que ejecuta programas escritos en la entrada. Teoría pura, y la mejor forma de entender por qué un bucle da algo que la profundidad fija no da."
+  - kind: paper
+    title: "Reasoning with Latent Thoughts: On the Power of Looped Transformers"
+    authors: "Nikunj Saunshi, Nishanth Dikkala, Zhiyuan Li, Sanjiv Kumar y Sashank J. Reddi"
+    year: "2025"
+    venue: "ICLR 2025"
+    lang: en
+    url: "https://arxiv.org/abs/2502.17416"
+    note: "Muchos problemas de razonamiento necesitan profundidad, no parámetros. La tabla 3 compara un modelo de 24 capas con uno de 12 en dos vueltas, y el teorema 5.4 demuestra que T vueltas pueden simular T pasos de razonamiento escrito."
+  - kind: paper
+    title: "Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation"
+    authors: "Sangmin Bae y otros"
+    year: "2025"
+    venue: "arXiv"
+    lang: en
+    url: "https://arxiv.org/abs/2507.10524"
+    note: "Un enrutador decide cuántas vueltas da cada token. La tabla 2 compara las dos formas de guardar la caché, y la sección 3.3, el rendimiento al servir el modelo."
+  - kind: paper
+    title: "Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence"
+    authors: "Sean McLeish y otros"
+    year: "2025"
+    venue: "arXiv"
+    lang: en
+    url: "https://arxiv.org/abs/2511.07384"
+    note: "Cómo convertir un modelo ya entrenado en uno en bucle: qué capas quitar, qué capas repetir y cómo subir el número de vueltas durante el entrenamiento. La tabla 1 compara con el mismo modelo sin bucle."
+  - kind: paper
+    title: "Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models"
+    authors: "Hui Chen, Joshua Elsdon y Can Goksen"
+    year: "2026"
+    venue: "arXiv"
+    lang: en
+    url: "https://arxiv.org/abs/2611.33468"
+    note: "El modelo se enseña a sí mismo: lo que contesta con cuatro vueltas se vuelve el objetivo del bloque en una. El apéndice B mide qué cambia de una vuelta a la siguiente."
+  - kind: paper
+    title: "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety"
+    authors: "Tomek Korbak y otros"
+    year: "2025"
+    venue: "arXiv"
+    lang: en
+    url: "https://arxiv.org/abs/2507.11473"
+    note: "Por qué poder leer el razonamiento de un modelo es una oportunidad de seguridad, y por qué los modelos que razonan en su estado interno, los de bucle entre ellos, la ponen en riesgo."
+areas: ["ia"]
+cover: "/blog/modelos-de-lenguaje-en-bucle/apilado-y-en-bucle.svg"
+tags: ["llm", "deep-learning"]
+aiImages: true
+---
+
+{/*
+  BLOG-28 — Modelos de lenguaje en bucle: más profundidad sin más parámetros.
+
+  Tesis: repetir un bloque de capas desacopla el cálculo de los parámetros. Lo que se gana es
+  eficiencia por parámetro en tareas que piden componer pasos (matemáticas, lógica), no por
+  operación, ni en conocimiento: el bucle no guarda más datos, los usa mejor. El precio es una
+  latencia en serie, un entrenamiento más delicado, una infraestructura que no lo espera y un
+  razonamiento que no se puede leer.
+
+  Artículo conceptual: ningún número medido por nosotros. Los citados, leídos en las fuentes:
+    - Ouro (Zhu et al., arXiv 2510.25741; v2 y v5 leídas, coinciden; v6 solo el resumen, igual).
+      ByteDance Seed y otros. 1.4B (24 capas) y 2.6B (48), bucle sobre la pila entera, 7,7T tokens,
+      8 vueltas en la etapa 1a (picos de pérdida), 4 desde la 1b. Tabla 7: 1.4B frente a Qwen3-4B
+      MMLU 67,35/73,19, GSM8K 78,92/72,86, MATH500 82,40/59,60. Tabla 8: 2.6B frente a Qwen3-8B
+      MMLU 74,60/76,63, GSM8K 81,58/83,09, MATH500 90,85/62,30. «2-3× parameter efficiency».
+      Tabla 10, MMLU T1..T8: 41,21 60,43 66,71 67,45 66,64 65,77 65,28 64,49. Tabla 12, AIME24
+      (Thinking) T1..T8: 0,00 37,33 62,33 65,00 60,67 50,67 42,33 38,67. Salida: puerta aprendida
+      + entropía (sin ella colapsa a T_max), fase II con la mejora de la pérdida; Q-exit (de
+      PALBERT). Fig. 5: ~66 % MMLU con 2,5 vueltas de media. Capo: ≈2 bits/parámetro con y sin
+      bucle. Mano L=24: 2⊗1 7,5; 2⊗6 78,0; 12⊗1 34,8. Tabla 15: matemáticas elementales +155,6 %,
+      lógica formal +143,3 %, datos globales +8,3 %, escenarios morales +7,8 %. Caché KV (tabla 14):
+      solo la última vuelta al generar 78,85/80,40 frente a 78,92/82,40 (GSM8K/MATH500), 4 veces
+      menos memoria; el prellenado necesita las cuatro (>10 puntos menos si se reutilizan). QQP:
+      acuerdo vuelta 2 y 4, 361/1000. vLLM/SGLang: «fixed execution path». RL sin ganancias.
+      Apéndice D: a igual profundidad, el modelo sin compartir pesos gana; la diferencia crece con
+      las vueltas y baja con el tamaño. Seguridad (HEx-PHI) mejora con más vueltas, incluso 5-8.
+    - Huginn (Geiping et al., arXiv 2502.05171). 3,5B (1,5 preludio+cabeza, 1,5 núcleo, 0,5
+      embeddings), 800B tokens, (2,4,2), 4096 GPU AMD MI250X de Frontier. r ~ Poisson-lognormal
+      de media 32, retropropagación por las 8 últimas. Concatenación + adaptador; s0 aleatorio.
+      Dos ejecuciones fallidas (correlación entre tokens → 1; el modelo ignora el estado). «32B»
+      en entrenamiento, «50B» con más vueltas. Tabla 4 (180B tokens): GSM8K CoT 1,82/2,20 sin
+      bucle, 9,02/10,24 con r=32, 0,00/0,15 con r=1. HellaSwag casi al máximo con 8 vueltas.
+      OBQA 38,2 sin libro, 49,2 con libro. Salida por KL < 5e-4, MT-Bench 5,56 frente a 5,63;
+      3,5 vueltas más en escenarios morales. Caché con presupuesto 4: sin pérdida. EMA: GSM8K 47,23.
+    - Universal Transformers (ICLR 2019): bloque compartido en profundidad + ACT (Graves 2016) por
+      posición; universal con un número de pasos que crece con la entrada. WMT14 En-De 28,9
+      frente a 28,0 BLEU, sin ACT.
+    - ALBERT: ALBERT-large 18M frente a BERT-large 334M; xxlarge 235M, unas 3 veces más lento que
+      BERT-large; compartir todo cuesta −1,5 / −2,5 puntos de media (tabla 4).
+    - Giannou et al. 2023: menos de 13 capas, SUBLEQ con 9 capas y 2 cabezas; la entrada como
+      tarjeta perforada.
+    - Saunshi et al. (ICLR 2025): 24 capas frente a 12⊗2: perplejidad 7,40/7,90, matemáticas
+      29,3/34,3. Teorema 5.4: T vueltas simulan T pasos de CoT.
+    - MoR (Bae et al.): escala 360M, 16,5e18 FLOP: 43,1 frente a 42,3 de media con 167M frente a
+      315M parámetros sin embeddings; hasta 2,06 veces más rendimiento; por debajo del normal en
+      135M. Nr=3: las vueltas procesan 3/3, 2/3 y 1/3 de los tokens.
+    - McLeish et al. (arXiv 2511.07384): TinyLlama, OLMo-2 1B, Llama-3.2-1B; TinyLlama (4,8,4),
+      tabla 1: GSM8K 51,2 con 32 vueltas, 45,2 la misma profundidad sin bucle, 26,5 con 1 vuelta.
+      ~50B tokens, curricular de la media de vueltas, fase de «curación» con FineWeb-Edu.
+    - Chen, Elsdon y Goksen (arXiv 2611.33468, 24 nov 2026): OLMo-2 1B, preludio 1-7, núcleo 8-11
+      (268M), coda 12-16, 1,49B en total; 50B tokens; control 44,05 en GSM8K. Lecturas por vuelta:
+      95,6 % mismo token en las 4 vueltas (715 596 posiciones), 99,4 % ya en el top 5. Media 4:
+      40,86/56,18 antes, 48,52/62,70 después (1/4 vueltas). Entrenar a 1 vuelta 62,70 frente a 4
+      vueltas 56,86; 0,72 frente a 1,14 horas de GPU. Gradiente en la vuelta 1: 7,3 % de la norma,
+      coseno 0,009. 97 % de la ganancia por las vueltas 2-4. Media 32: 4,09 % con una vuelta.
+      Ouro 79,68 → 77,18; Huginn 32,37 → 32,68. Sin inyección, la ventaja desaparece. 17 tareas
+      no matemáticas: menos de 0,2 puntos de cambio.
+    - Korbak et al. 2025: 41 autores; la arquitectura sin razonamiento escrito como amenaza.
+
+  Las figuras estáticas, en public/blog/modelos-de-lenguaje-en-bucle/, las genera
+  scripts/figures/modelos-de-lenguaje-en-bucle/make_svgs.py (Python sin dependencias; escribe el
+  .svg y el .en.svg). El alt de cada <img> es el aria-label del SVG.
+*/}
+
+Un modelo de lenguaje de 1400 millones de parámetros resuelve el 82 % de los problemas de MATH500,
+una colección de 500 problemas de competiciones de matemáticas de instituto. Qwen3-4B, el modelo abierto de
+Alibaba con casi el triple de parámetros, resuelve el 60 %. El primero se llama
+[Ouro](https://arxiv.org/abs/2510.25741), lo publicaron ByteDance Seed y varias universidades en
+octubre de 2025, y su truco cabe en una frase: tiene 24 capas, pero cada token pasa por ellas
+cuatro veces seguidas antes de que el modelo escriba nada.
+
+Hay dos formas conocidas de que un modelo de lenguaje grande (*large language model*, LLM) piense
+más antes de contestar. Una es hacerlo más grande: más capas, más parámetros, más memoria. La otra
+es dejarle escribir el razonamiento paso a paso antes de la respuesta, lo que se llama cadena de
+pensamiento (*chain of thought*), y que cuesta tokens: cada palabra del razonamiento es otra pasada
+del modelo entero. Los modelos en bucle son una tercera vía: repetir capas que ya existen, sin
+añadir parámetros y sin escribir nada.
+
+Este artículo va de esa tercera vía: qué es exactamente un modelo en bucle, cómo se entrena, en qué
+se parece y en qué no a razonar por escrito, cuántas vueltas convienen, qué dicen los números
+publicados, cuándo compensa y cuándo no, y por dónde va la investigación. Todas las cifras son de
+fuentes publicadas, enlazadas donde aparecen. Ninguna está medida aquí.
+
+## Lo que hace un transformer con cada token
+
+Casi todos los modelos de lenguaje actuales son *transformers*: una pila de bloques iguales en
+forma, pero cada uno con sus propios pesos. Cada token del texto entra en la pila como un vector de
+unos pocos miles de coordenadas y sube por ella. Cada bloque mira el resto del texto con la
+atención, transforma el vector con un perceptrón y le suma el resultado al vector que traía. Ese
+vector, que va cambiando de bloque en bloque, es el **estado oculto** del token. Al llegar arriba,
+una última capa lo convierte en una probabilidad para cada palabra del vocabulario, y el modelo
+elige la siguiente.
+
+De esa forma de funcionar salen dos propiedades que importan aquí.
+
+La primera es que **la profundidad es fija**. Todos los tokens pasan exactamente por los mismos
+bloques, una vez cada uno, tanto si el siguiente token es un artículo evidente como si es el
+resultado de una multiplicación de cuatro cifras. El modelo decide cuánto trabajo hacer por token
+una sola vez, el día que se diseña, y para todos los tokens por igual.
+
+La segunda es que **el cálculo y los parámetros van atados**. Si se duplica el número de bloques,
+se duplica el número de parámetros y se duplica el número de operaciones por token. Más
+profundidad significa más memoria para guardar el modelo, y eso es caro: un modelo tiene
+que caber en la memoria de la tarjeta gráfica (GPU, *graphics processing unit*) que lo ejecuta, o
+en la del teléfono, y al generar texto de uno en uno, lo que suele limitar la velocidad no son las
+operaciones, sino leer los pesos de esa memoria. El [artículo sobre GPU](/blog/de-videojuegos-a-llm)
+cuenta ese cuello de botella con detalle.
+
+La cadena de pensamiento rompe la primera atadura por fuera: el modelo sigue teniendo profundidad
+fija, pero puede gastar más pasadas en un problema difícil escribiendo pasos intermedios. Los
+modelos en bucle la rompen por dentro.
+
+## Qué es un modelo en bucle
+
+Un modelo en bucle aplica **el mismo bloque varias veces** al estado oculto de cada token antes de
+predecir el siguiente. El número de vueltas se llama profundidad recurrente, y el nombre técnico más
+común es *looped language model* o *recurrent-depth model*. La recurrencia es en profundidad, no en
+el tiempo: una red recurrente clásica (RNN, *recurrent neural network*) repite la misma operación de
+un token al siguiente; un modelo en bucle la repite sobre el mismo token, antes de pasar al
+siguiente.
+
+La forma más simple es meter la pila entera en el bucle. Es lo que hace Ouro: sus 24 capas se
+recorren cuatro veces, así que cada token atraviesa 96 capas, pero el modelo solo guarda los pesos
+de 24. Calcula como un modelo cuatro veces más profundo y ocupa lo que uno de 24 capas.
+
+La forma más habitual divide el modelo en tres partes:
+
+- un **preludio**, unas pocas capas que se ejecutan una vez y convierten los tokens en un estado de
+  partida;
+- un **núcleo compartido**, el bloque que se repite;
+- una **coda**, otras pocas capas que se ejecutan una vez al final y convierten el estado en
+  probabilidades.
+
+[Huginn](https://arxiv.org/abs/2502.05171), un modelo de 3500 millones de parámetros publicado en
+febrero de 2025 por el Instituto ELLIS de Tubinga, la Universidad de Maryland y el Laboratorio
+Nacional Lawrence Livermore, tiene 2 capas de preludio, 4 de núcleo y 2 de coda: solo 8 capas
+«reales». Con su número de vueltas habitual, 32, cada token atraviesa 132 capas.
+
+<figure>
+  <img
+    src="/blog/modelos-de-lenguaje-en-bucle/apilado-y-en-bucle.svg"
+    alt="Dos columnas. A la izquierda, un transformer de siempre: los tokens entran por abajo y suben por ocho bloques distintos, cada uno con sus propios pesos y una sola pasada, hasta el siguiente token. A la derecha, un modelo en bucle: los tokens pasan una vez por el preludio, luego por un núcleo compartido que se repite r veces con los mismos pesos, con una flecha que vuelve de su salida a su entrada, y por último una vez por la coda, que da el siguiente token. Una flecha discontinua lleva la salida del preludio a la entrada del núcleo en cada vuelta. Más vueltas dan más cálculo con los mismos parámetros."
+    width="760"
+    height="460"
+  />
+  <figcaption>
+    A la izquierda, cada bloque tiene sus pesos y se usa una vez. A la derecha, el núcleo se usa r
+    veces con los mismos pesos, y en cada vuelta recibe otra vez lo que salió del preludio.
+  </figcaption>
+</figure>
+
+Hay un detalle del dibujo que no es decorativo: la flecha discontinua. En cada vuelta, el núcleo no
+recibe solo el estado de la vuelta anterior, sino también, otra vez, lo que salió del preludio. Las
+dos cosas se concatenan y una matriz las reduce al tamaño del estado. A esto se le llama
+**reinyectar la entrada** (*input injection*), y los autores de Huginn explican por qué hace falta:
+si el núcleo solo viera la entrada en la primera vuelta, el proceso no sería estable.
+
+La consecuencia de todo esto es que **el número de vueltas deja de ser una decisión de diseño y
+pasa a ser un mando**. El mismo modelo, con los mismos pesos, puede ejecutarse con una vuelta o con
+treinta y dos, y la cuenta de parámetros no cambia. Lo que cambia es el cálculo por token, y con él,
+el tiempo que tarda y la calidad de la respuesta.
+
+## Una idea más vieja que los LLM
+
+Repetir capas no es una idea de 2025. En 2018, un equipo de Google Brain y DeepMind propuso el
+[*Universal Transformer*](https://arxiv.org/abs/1807.03819), publicado en ICLR 2019, uno de los
+congresos principales de aprendizaje automático: un transformer
+cuyo único bloque se aplicaba una y otra vez, con una regla para que cada posición del texto
+decidiera cuándo dejar de iterar. La regla era el [tiempo de cómputo adaptativo](https://arxiv.org/abs/1603.08983)
+(ACT, *adaptive computation time*), que Alex Graves había propuesto en 2016 para redes recurrentes:
+en cada vuelta, el modelo calcula una probabilidad de parar, y la posición se detiene cuando la suma
+acumulada supera un umbral. El artículo demostraba además que, con suficiente memoria y un número
+de vueltas que crezca con la entrada, el modelo puede calcular cualquier cosa que calcule un
+ordenador. En traducción del inglés al alemán superaba al transformer original por 0,9 puntos de
+BLEU, la métrica habitual de traducción automática.
+
+Un año después, Google Research usó el mismo truco para lo contrario. [ALBERT](https://arxiv.org/abs/1909.11942)
+(*A Lite BERT*) es una versión de BERT, el modelo de Google para entender texto de 2018, que
+comparte los pesos entre todas sus capas para ocupar menos: ALBERT-large tiene 18 millones de
+parámetros frente a los 334 de BERT-large, con la misma profundidad. La lección de ALBERT es la
+que más conviene recordar aquí: **compartir pesos ahorra memoria, no cálculo**. Su modelo más
+grande tenía menos parámetros que BERT-large y era tres veces más lento, porque era mucho más ancho
+y compartir pesos no ahorra ni una operación: cada capa compartida se sigue ejecutando. Compartir todas las capas le costaba entre 1,5 y 2,5 puntos de media en sus
+pruebas.
+
+En 2023, un grupo de la Universidad de Wisconsin-Madison y Princeton llevó la idea al extremo
+teórico: un [transformer en bucle de menos de 13 capas](https://arxiv.org/abs/2301.13196), con los
+pesos puestos a mano, que ejecuta programas escritos en su propia entrada, como una tarjeta
+perforada. Con 9 capas ejecuta SUBLEQ (*subtract and branch if less than or equal to zero*), un
+lenguaje de una sola instrucción con el que se puede escribir cualquier programa, y con 13 hace
+álgebra lineal o ejecuta el descenso de gradiente de una pequeña red neuronal. Nadie entrenó ese modelo; la construcción
+mostraba que el bucle es lo que permite ejecutar un programa largo sin que el tamaño del modelo
+crezca con el número de líneas.
+
+La ola actual empieza en 2025, cuando varios grupos demuestran que todo esto funciona en modelos de
+lenguaje de verdad. En febrero, Google Research publica que [muchos problemas de razonamiento
+necesitan profundidad, no parámetros](https://arxiv.org/abs/2502.17416), y aparece Huginn. En
+julio llega [*Mixture-of-Recursions*](https://arxiv.org/abs/2507.10524), en el que un enrutador
+decide cuántas vueltas da cada token; en octubre, Ouro, y en
+noviembre la forma de [convertir un modelo ya entrenado en uno en bucle](https://arxiv.org/abs/2511.07384).
+
+## Cómo se entrena
+
+Compartir pesos no basta. Si se toma un modelo normal y se repiten sus capas, no mejora; tiene que
+aprender a aprovechar las vueltas, y eso pide tres decisiones de entrenamiento que no existen en un
+modelo normal.
+
+**Un número de vueltas distinto en cada paso.** Huginn sortea las vueltas de cada lote de una
+distribución cuya media es 32 y que tiene una cola larga: la mayoría de las veces le tocan menos de
+32, y de vez en cuando muchas más. Así aprende a dar una respuesta razonable con pocas vueltas y una
+mejor con muchas, y por eso luego se puede elegir el número al usarlo. Ouro, en cambio, entrena con
+un máximo de cuatro y aprende a la vez cuándo salir, como se verá en la sección sobre cuántas
+vueltas dar.
+
+**Retropropagar solo por las últimas vueltas.** El entrenamiento calcula cómo cambiar cada peso
+recorriendo el cálculo hacia atrás (la retropropagación, *backpropagation*), y para eso guarda los
+estados intermedios de cada capa. Con 32 vueltas de media y colas de muchas más, la memoria no
+alcanzaría. Huginn retropropaga solo por las 8 últimas, así que la memoria del entrenamiento no
+depende del número de vueltas.
+
+**Mucho cuidado con la estabilidad.** Los dos primeros intentos de entrenar Huginn a gran escala
+fallaron. En el primero, cada vuelta hacía los estados de los distintos tokens más parecidos entre
+sí, hasta que todos eran el mismo vector. En el segundo, el modelo aprendió pronto a ignorar el
+estado de la vuelta anterior: daba lo mismo una vuelta que treinta y dos. El tercero funcionó con
+otra forma de normalizar dentro de cada capa y una tasa de aprendizaje diez veces menor. Ouro
+empezó con ocho vueltas, vio picos en la pérdida y oscilaciones en el gradiente, y bajó a cuatro.
+
+Entrenar uno desde cero es caro: Huginn usó 4096 GPU de AMD del supercomputador Frontier para 800 000
+millones de tokens, y Ouro, 7,7 billones. La alternativa barata es la de
+[Sean McLeish y su grupo](https://arxiv.org/abs/2511.07384): partir de un modelo ya entrenado (lo
+probaron con tres modelos abiertos de entre 1100 y 1500 millones de parámetros: TinyLlama, un
+proyecto académico; OLMo-2, del Allen Institute for AI, y Llama-3.2, de Meta), usar sus primeras capas como preludio y las últimas como núcleo y coda, quitar algunas
+del medio, y seguir entrenando unos 50 000 millones de tokens mientras la media de vueltas sube poco
+a poco. Con TinyLlama convertido así, el modelo resuelve el 51,2 % de GSM8K (unos 1300 problemas de
+matemáticas de primaria que piden varios pasos) con 32 vueltas, frente al 45,2 % del mismo modelo
+sin bucle y con el mismo entrenamiento, y frente al 26,5 % con una sola vuelta. Un detalle práctico:
+si ese entrenamiento extra es solo de matemáticas, el modelo empeora en todo lo demás, y hace falta
+empezar con una fase de texto general, y seguir con una mezcla, para que se recupere de la operación.
+
+## Pensar en voz alta o pensar por dentro
+
+La cadena de pensamiento y el bucle hacen lo mismo con recursos distintos: los dos dan al modelo
+más cálculo antes de la respuesta. La cadena lo hace escribiendo, y cada token escrito es otra
+pasada por la pila entera. El bucle lo hace sin escribir, repitiendo capas sobre el estado oculto.
+
+La relación es más estrecha de lo que parece. El grupo de Google Research demostró que
+[un transformer en bucle puede simular](https://arxiv.org/abs/2502.17416) T pasos de cadena de
+pensamiento con T vueltas, y lo resume con una imagen: la cadena de pensamiento es un modelo en
+bucle que, en cada vuelta, solo puede dejar un token escrito, mientras que el bucle puede producir
+varios «pensamientos latentes» por vuelta, sin pasarlos a palabras. Por eso a estos modelos se les
+asocia con el **razonamiento latente**: el que ocurre en el estado interno, no en el texto.
+
+Los autores de Huginn defienden tres ventajas del razonamiento latente:
+
+- no necesita datos de entrenamiento especiales, mientras que enseñar a razonar por escrito pide
+  miles de ejemplos de razonamientos largos;
+- no llena la ventana de contexto, porque no escribe nada, y por tanto no necesita contextos largos
+  ni la memoria que ocupan;
+- puede capturar razonamientos que no se dejan poner en palabras, como la intuición espacial.
+
+No son alternativas excluyentes. La versión de Ouro entrenada para razonar escribe una cadena de
+pensamiento, y cada token de esa cadena pasa cuatro veces por la pila. Los mejores números de Ouro
+salen de combinar las dos cosas.
+
+La desventaja también es clara: **lo que pasa dentro del bucle no se puede leer**. Una cadena de
+pensamiento escrita es imperfecta como explicación, pero es texto, y se puede vigilar. En 2025,
+41 investigadores de laboratorios como OpenAI, Anthropic, Google DeepMind y el Instituto de Seguridad
+de la IA del Reino Unido firmaron un [artículo](https://arxiv.org/abs/2507.11473) que defiende que
+esa vigilancia es una oportunidad de seguridad tan valiosa como frágil, y que cita expresamente a
+Huginn entre las arquitecturas que la amenazan: un modelo que razona en su estado interno puede no
+necesitar verbalizar ninguno de sus pensamientos. Su recomendación es que quien publique una
+arquitectura así lo documente esa decisión.
+
+Hay una ventana parcial. Como la coda convierte cualquier estado en probabilidades, se puede leer
+qué token elegiría el modelo después de cada vuelta. Los autores de Ouro lo hicieron con una tarea
+de decidir si dos preguntas significan lo mismo: el modelo cambiaba de opinión entre vueltas (la
+respuesta tras la segunda coincidía con la de la cuarta solo en el 36 % de los casos), así que las
+vueltas intermedias no son una justificación decorativa de una respuesta ya tomada. Pero ver qué
+token ganaría en cada vuelta no es leer un razonamiento; es ver cómo se mueve una votación.
+
+## Cuántas vueltas
+
+Si el número de vueltas es un mando, la pregunta obvia es dónde ponerlo. La respuesta corta es que
+depende de la tarea, que hay un mínimo por debajo del cual el modelo no sirve, y que pasarse también
+cuesta.
+
+La figura de Ouro lo resume. El modelo base se entrenó con cuatro vueltas, y en MMLU (*Massive
+Multitask Language Understanding*, 57 asignaturas de preguntas tipo test, de historia a medicina)
+pasa del 41 % con una vuelta al 67 % con cuatro. La versión que razona, en las preguntas de AIME
+2024 (el examen de clasificación para la olimpiada matemática de Estados Unidos), pasa de cero al
+65 %. Con más vueltas que en el entrenamiento, MMLU apenas baja, pero AIME se hunde hasta el 39 %
+con ocho.
+
+<figure>
+  <img
+    src="/blog/modelos-de-lenguaje-en-bucle/ouro-por-pasadas.svg"
+    alt="Gráfico de líneas con el porcentaje de aciertos de Ouro-1.4B según el número de vueltas, de 1 a 8. En MMLU, el modelo base pasa de 41,2 con una vuelta a 60,4 con dos, 66,7 con tres y 67,5 con cuatro, y luego baja despacio hasta 64,5 con ocho. En AIME 2024, la versión que razona pasa de 0 con una vuelta a 37,3, 62,3 y 65,0 con cuatro, y luego cae a 60,7, 50,7, 42,3 y 38,7 con ocho. Una línea vertical marca las cuatro vueltas con las que se entrenó; a su derecha, sombreadas, las vueltas de más."
+    width="760"
+    height="380"
+  />
+  <figcaption>
+    Ouro-1.4B, aciertos según el número de vueltas (tablas 10 y 12 del artículo). Hasta cuatro, más
+    vueltas ayudan; más allá, el modelo se sale de lo que vio al entrenar, y en la tarea más difícil
+    lo nota mucho.
+  </figcaption>
+</figure>
+
+Dos cosas se ven ahí que valen para casi todos estos modelos. La primera es que **un modelo
+entrenado para muchas vueltas no sirve con pocas**: Ouro con una vuelta no resuelve ni un problema
+de AIME, y Huginn con una sola vuelta no resuelve ninguno de GSM8K. La segunda es que la vuelta
+útil depende de la tarea. Huginn llega casi a su máximo en HellaSwag, una prueba de completar frases
+con sentido común, con 8 vueltas, mientras que en GSM8K sigue mejorando con 32. Las preguntas que
+piden componer pasos aprovechan más vueltas que las que piden reconocer algo.
+
+Eso lleva a la idea de que **cada token decida cuántas vueltas necesita**, como en el *Universal
+Transformer*. Hay tres maneras de hacerlo:
+
+- **Parar cuando el estado deja de cambiar.** Huginn compara, en cada vuelta, la distribución de
+  probabilidades con la de la vuelta anterior, y para cuando la diferencia (la divergencia de
+  Kullback-Leibler, una medida de cuánto se separan dos distribuciones) baja de un umbral. No hace
+  falta entrenar nada más, y en MT-Bench, una prueba de conversación puntuada de 1 a 10, la nota
+  pasa de 5,63 a 5,56, una diferencia que no es significativa. Los tokens de preguntas de
+  escenarios morales gastan de media 3,5 vueltas más que los de matemáticas de instituto.
+- **Aprender cuándo salir.** Ouro tiene una pequeña puerta junto a la salida que estima, en cada
+  vuelta, la probabilidad de que no merezca la pena seguir. Sin una penalización que la empuje a
+  repartir, la puerta aprende a no salir nunca antes de la cuarta. Con ella, y con una segunda fase
+  que la entrena a partir de cuánto mejoró la predicción con cada vuelta, Ouro saca cerca del 66 %
+  en MMLU con 2,5 vueltas de media, frente al 67,35 % con cuatro fijas.
+- **Que un enrutador lo decida al entrenar.** En [*Mixture-of-Recursions*](https://arxiv.org/abs/2507.10524), un enrutador elige qué
+  tokens siguen en cada vuelta. Con tres vueltas, la primera procesa todos los tokens, la segunda
+  dos tercios y la tercera un tercio. El modelo aprende desde el principio a repartir el cálculo.
+
+Salir antes complica una pieza que en un modelo normal es sencilla: la **caché KV** (*key-value*).
+Al generar texto, el modelo guarda las claves y los valores que la atención calculó para cada token
+anterior, para no recalcularlos en cada paso. En un modelo en bucle hay una por vuelta, y un token
+que salió en la segunda no tiene nada guardado para la tercera. Huginn resuelve el hueco haciendo
+que los tokens posteriores atiendan a la vuelta más profunda disponible de cada token anterior, y
+funciona sin entrenamiento adicional.
+
+## Qué dicen los números
+
+La comparación más citada es la de Ouro con modelos normales de Qwen3, con los modelos base, es
+decir, antes de ajustarlos para conversar.
+
+| Prueba | Ouro-1.4B | Qwen3-4B | Ouro-2.6B | Qwen3-8B |
+|---|---|---|---|---|
+| MMLU | 67,4 | 73,2 | 74,6 | 76,6 |
+| GSM8K | 78,9 | 72,9 | 81,6 | 83,1 |
+| MATH500 | 82,4 | 59,6 | 90,9 | 62,3 |
+
+Los autores lo resumen como una eficiencia de dos a tres veces por parámetro: sus modelos de 1400 y
+2600 millones igualan a los de 4000 y 8000 en la mayoría de las pruebas. La tabla también enseña
+dónde no llegan: en MMLU, que es sobre todo saber cosas, los dos modelos de Qwen3 siguen por
+delante.
+
+Los demás resultados apuntan en la misma dirección, con matices:
+
+- **Huginn**, con 3500 millones de parámetros y 800 000 millones de tokens, queda a la altura de la
+  primera generación de OLMo de 7000 millones,
+  pero por detrás de la segunda. Lo más claro es su comparación con un gemelo sin bucle entrenado
+  con los mismos 180 000 millones de tokens: en GSM8K con cadena de pensamiento, el gemelo acierta
+  un 2 % y Huginn con 32 vueltas, entre un 9 y un 10 %.
+- **El grupo de Google Research** comparó un modelo de 24 capas con uno de 12 capas en dos vueltas,
+  la mitad de parámetros y el mismo cálculo. El de bucle predice peor el texto en general (su
+  perplejidad, una medida de cuánto le sorprende el texto, es 7,90 frente a 7,40), pero acierta más
+  en problemas de matemáticas, 34,3 frente a 29,3. Los autores lo llaman un sesgo hacia el
+  razonamiento.
+- **Mixture-of-Recursions**, con el mismo presupuesto de cálculo y unos 360 millones de parámetros,
+  supera ligeramente al modelo normal (43,1 frente a 42,3 de media en sus pruebas) con casi la mitad
+  de parámetros. En el tamaño más pequeño que probaron, 135 millones, queda por debajo.
+
+Antes de dar por buenos estos números conviene leer la letra pequeña. Casi todo está medido en
+matemáticas y razonamiento, que es justo donde el bucle ayuda. Ninguno de los modelos en bucle de
+estos artículos pasa de 3500 millones de parámetros. Las pruebas públicas como GSM8K pueden estar en los
+datos de entrenamiento, y una diferencia de unos puntos puede deberse a eso; el
+[artículo sobre bancos de pruebas](/blog/bancos-de-pruebas) explica cómo pasa. Y hay un resultado
+de Ouro que no sale en el resumen: **a igual profundidad, un modelo con capas distintas gana a uno
+con capas repetidas**. En sus experimentos de escala, el modelo en el que cada capa tiene sus pesos
+predice mejor que el que llega a la misma profundidad dando vueltas, y la diferencia crece con el
+número de vueltas. La ventaja del bucle es por parámetro, no por operación: hace más con los mismos pesos, no
+más con el mismo cálculo.
+
+## Cuándo usarlos y cuándo no
+
+Para saber dónde encaja un modelo en bucle, hay que entender qué mejora y qué no. Los autores de
+Ouro lo midieron con dos tareas sintéticas. En la primera, modelos pequeños memorizan biografías
+inventadas, y se mide cuánta información cabe por parámetro: con bucle y sin él, unos 2 bits. En la
+segunda, los modelos resuelven expresiones de aritmética modular, y ahí el bucle lo cambia todo.
+
+<figure>
+  <img
+    src="/blog/modelos-de-lenguaje-en-bucle/que-mejora-el-bucle.svg"
+    alt="Dos paneles con resultados de Ouro en tareas sintéticas. A la izquierda, lo que cabe en los pesos: con biografías inventadas, los modelos con bucle y sin él guardan lo mismo, unos 2 bits por parámetro. A la derecha, lo que se hace con ellos: en aritmética modular con 24 operaciones, un modelo de 2 capas acierta el 7,5 %; las mismas 2 capas con seis vueltas, el 78,0 %; y un modelo de 12 capas sin bucle, con el mismo cálculo que las seis vueltas, el 34,8 %."
+    width="760"
+    height="330"
+  />
+  <figcaption>
+    El bucle no aumenta lo que un modelo sabe, sino lo que hace con lo que sabe (sección 6 del
+    artículo de Ouro).
+  </figcaption>
+</figure>
+
+Las mismas 2 capas pasan del 7,5 % al 78 % de aciertos con seis vueltas, y superan a un modelo de
+12 capas distintas con el mismo cálculo. En MMLU se ve lo mismo por asignaturas: de una vuelta a
+cuatro, Ouro mejora un 156 % en matemáticas elementales y un 143 % en lógica formal, pero solo un
+8 % en datos generales del mundo. Huginn, por su parte, acierta el 38 % de unas preguntas de ciencia
+cuando tiene que saber la respuesta y el 49 % cuando se le da el texto donde está. Sabe pocos datos
+de memoria, pero razona bien sobre lo que se le pone delante.
+
+Con eso, los casos se ordenan solos.
+
+**Encaja bien:**
+
+- **Cuando la memoria es lo que falta.** En un teléfono o en una tarjeta pequeña, un modelo de 1400
+  millones de parámetros que rinde en matemáticas como uno de 4000 cabe donde el otro no cabe.
+- **Cuando la tarea es componer pasos**: matemáticas, lógica, código, planificación. Es donde las
+  vueltas rinden.
+- **Cuando los datos vienen en el contexto.** Si los hechos los pone un buscador o un documento, el
+  modelo no necesita memorizarlos, y el bucle sirve para razonar sobre ellos.
+- **Cuando conviene un mando de cálculo**: pocas vueltas para preguntas sencillas, muchas para las
+  difíciles, con el mismo modelo.
+
+**Encaja mal:**
+
+- **Cuando la tarea es saber cosas.** Preguntas de cultura general, datos concretos: ahí lo que
+  cuenta son los parámetros, y el bucle no añade ninguno.
+- **Cuando la latencia por token manda.** Las vueltas van una detrás de otra: cuatro vueltas tardan
+  como un modelo cuatro veces más profundo, no como uno del tamaño de los pesos.
+- **Cuando hay que poder leer el razonamiento**, por auditoría o por seguridad.
+- **Cuando hay que servirlo hoy con las herramientas de siempre.** Los motores de inferencia de
+  código abierto más usados, como vLLM y SGLang, suponen que todos los tokens recorren el mismo
+  camino por el modelo, y eso se rompe con un número de vueltas variable. Los autores de Ouro lo
+  sufrieron al intentar el aprendizaje por refuerzo.
+
+Visto como ventajas e inconvenientes:
+
+| | A favor | En contra |
+|---|---|---|
+| Memoria de los pesos | La de un modelo pequeño | |
+| Cálculo por token | Ajustable en el momento de usarlo | El de un modelo grande, y en serie |
+| Tráfico de memoria | Varios tokens en vueltas distintas pueden compartir una lectura de pesos | Un token solo lee los mismos pesos una vez por vuelta |
+| Caché KV | Guardar solo la última vuelta al generar apenas cuesta precisión en Ouro | Leer el texto de entrada necesita la caché de todas las vueltas |
+| Razonamiento | Mejor por parámetro en tareas de varios pasos | No mejora el conocimiento memorizado |
+| Entrenamiento | Se puede partir de un modelo ya entrenado | Más inestable y con más decisiones |
+| Infraestructura | | Los motores de inferencia actuales no lo esperan |
+| Supervisión | Se puede ver qué token ganaría en cada vuelta | El razonamiento no se puede leer |
+
+Dos filas merecen una aclaración. La de tráfico de memoria: si la velocidad de generación la limita
+leer los pesos, repetir las mismas capas no la mejora por sí solo, porque cada vuelta las vuelve a
+leer. Lo que sí ayuda es agrupar tokens que están en vueltas distintas para que compartan cada
+lectura; es lo que hace *Mixture-of-Recursions* al servir el modelo, con hasta el doble de tokens
+por segundo a cambio de perder un poco de calidad. La de la caché: Ouro guarda una caché por vuelta, cuatro veces la memoria de un modelo
+normal de su tamaño, pero al generar puede quedarse solo con la de la última vuelta y en GSM8K pasa
+del 78,92 % al 78,85 %. Al leer el texto de entrada, en cambio, necesita las cuatro: reutilizar una
+cuesta más de diez puntos.
+
+## Aprender de la propia recurrencia
+
+El artículo más reciente sobre el tema, de [Hui Chen, Joshua Elsdon y Can Goksen](https://arxiv.org/abs/2611.33468)
+(Universidad de Wisconsin-Madison y Microsoft), salió el 24 de noviembre de 2026 y no propone un
+modelo nuevo, sino una forma de mejorar uno que ya existe con su propio trabajo.
+
+Parten de OLMo-2 1B, que pese al nombre tiene unos 1500 millones de parámetros repartidos en 16
+bloques, y lo convierten sin quitar ninguno: los bloques 1 a 7 son el preludio, del 8 al 11 el núcleo (268
+millones de parámetros) y del 12 al 16 la coda. Lo entrenan con 50 000 millones de tokens y con
+varias medias de vueltas, 4, 8 y 32. Un modelo de control, con los mismos datos y sin bucle,
+resuelve el 44 % de GSM8K.
+
+Antes de proponer nada, miran qué cambia de una vuelta a la siguiente. Pasando el estado de cada
+vuelta por la coda, ven qué token elegiría el modelo en ese momento, en más de 700 000 posiciones de
+texto generado. El resultado es que el token favorito es el mismo en las cuatro vueltas el 95,6 %
+de las veces, y cuando cambia, el ganador final ya estaba entre los cinco primeros de la primera
+vuelta en el 99,4 % de los casos. **Las vueltas casi nunca descubren una respuesta nueva: reordenan
+las que ya estaban arriba**, sobre todo donde la primera vuelta dudaba.
+
+De ahí sale la idea. El modelo con cuatro vueltas responde a miles de preguntas de matemáticas, sin
+saber cuál es la respuesta correcta ni filtrar las que fallan, y esas respuestas se convierten en el
+objetivo de entrenamiento del núcleo ejecutado con **una sola vuelta**. Solo se entrena el núcleo;
+el resto queda congelado. Lo llaman *preference write-back*: devolver a los pesos las preferencias
+que el modelo forma al dar vueltas.
+
+En el modelo de cuatro vueltas, el resultado en GSM8K es este:
+
+| | Con 1 vuelta | Con 4 vueltas |
+|---|---|---|
+| Antes | 40,9 | 56,2 |
+| Después | 48,5 | 62,7 |
+
+Lo sorprendente es que entrenar con una vuelta funciona mejor que entrenar con cuatro, 62,7 frente a
+56,9, y cuesta menos. Los autores lo explican midiendo el gradiente: cuando se entrena con cuatro
+vueltas, la señal que llega a la primera es apenas un 7 % de la que llega entrenando directamente
+con una, y apunta en una dirección casi perpendicular. Y lo aprendido en una vuelta se transfiere a las demás: el 97 %
+de la mejora con cuatro vueltas viene de usar el bloque actualizado en las vueltas 2 a 4.
+
+También tiene límites claros. La ventaja de entrenar con una vuelta desaparece si el modelo no
+reinyecta la entrada en cada vuelta. Aplicado a otros modelos en bucle publicados, el método empeora
+a Ouro con cuatro vueltas (del 79,7 % al 77,2 % en GSM8K) y apenas mueve a Huginn. Todo está medido
+en matemáticas, con un modelo de unos 1500 millones de parámetros. Lo que no se rompe es el resto:
+en 17 tareas que no son de matemáticas, la media cambia menos de 0,2 puntos.
+
+Lo interesante para el futuro es la dirección: si lo que el modelo calcula con muchas vueltas se
+puede devolver a los pesos para que lo haga con menos, el bucle no es solo una forma de gastar más
+cálculo al usar el modelo, sino también una forma de mejorarlo sin datos etiquetados.
+
+## Hacia dónde va
+
+Lo que los propios artículos dicen que falta es bastante concreto:
+
+- **Extrapolar.** Ouro se degrada con más vueltas que las del entrenamiento, y sus autores ponen
+  mejorar eso como primer trabajo pendiente. Mientras no se resuelva, el mando de vueltas tiene un
+  tope.
+- **Aprendizaje por refuerzo.** Es la técnica con la que se entrenan hoy los modelos que razonan
+  por escrito, y en Ouro no funcionó: no mejoró sobre el ajuste supervisado, en parte porque la
+  infraestructura no admite caminos de profundidad variable.
+- **Comprimir la recurrencia.** Huginn proponía enseñar al modelo a necesitar menos vueltas, y el
+  artículo de noviembre de 2026 es un primer paso en esa dirección.
+- **Combinar con mezcla de expertos.** Huginn sugiere juntar el bucle con una mezcla de expertos
+  (*mixture of experts*, MoE), los modelos que activan solo una parte de sus parámetros por token.
+  Los expertos guardarían el conocimiento y el bucle haría el cálculo.
+- **Parada nativa.** El grupo de McLeish deja pendiente que los modelos convertidos aprendan a
+  decidir solos cuántas vueltas dar.
+- **Borradores gratis.** Una vuelta temprana es una versión barata del mismo modelo, y Huginn y Ouro
+  proponen usarla como borrador para la decodificación especulativa, la técnica de generar varios
+  tokens con un modelo rápido y comprobarlos de una vez con el lento.
+
+A partir de aquí ya es lectura mía, no de los artículos. La pregunta que decide todo lo demás es la
+escala. Los modelos de estos artículos llegan como mucho a 3500 millones de parámetros, y nadie sabe si la ventaja por parámetro
+se mantiene en un modelo de cien mil millones. Hay un indicio a favor en el propio Ouro: la
+desventaja de repetir capas frente a tenerlas distintas se reduce al crecer el modelo. Pero un
+indicio no es una medida.
+
+Si se mantiene, lo más probable es que el bucle llegue antes a los modelos pequeños que a los
+grandes. Donde la memoria es el límite, en teléfonos, portátiles y tarjetas modestas, hacer más con
+los mismos pesos vale mucho, y convertir un modelo abierto ya entrenado cuesta una fracción de
+entrenarlo. En los modelos más grandes, la tensión con la supervisión pesará más: los laboratorios
+que firmaron el artículo sobre vigilar el razonamiento son los mismos que tendrían que adoptar una
+arquitectura que lo esconde, y lo más probable es que lo hagan combinando bucle y cadena de
+pensamiento, como ya hace Ouro, en lugar de cambiar una cosa por otra.
+
+## Qué te llevas
+
+- **Un modelo en bucle repite un bloque de capas** sobre el estado oculto de cada token antes de
+  predecir el siguiente. Calcula como un modelo más profundo con los parámetros de uno pequeño, y el
+  número de vueltas se elige al usarlo.
+- **Compartir pesos ahorra memoria, no cálculo.** Cada vuelta cuesta lo que una capa más, y van en
+  serie. La ventaja es por parámetro, no por operación: a igual cálculo, un modelo con capas
+  distintas sigue ganando.
+- **El bucle mejora lo que el modelo hace con lo que sabe, no cuánto sabe.** Los mismos 2 bits por
+  parámetro, pero mucho más acierto al componer pasos: matemáticas, lógica, código.
+- **Hay una vuelta justa para cada tarea.** Por debajo de la de entrenamiento el modelo no sirve, y
+  por encima se degrada. Salir antes token a token, con una regla fija, una puerta aprendida o un
+  enrutador, recorta el cálculo casi sin perder precisión.
+- **Es razonamiento que no se lee.** Complementa a la cadena de pensamiento; usarlo en su lugar
+  cuesta la posibilidad de vigilar qué piensa el modelo.
+- **Todavía es investigación**: modelos de hasta 3500 millones de parámetros, medidos sobre todo en
+  matemáticas, con motores de inferencia que no lo esperan. Lo más cercano a la práctica es
+  convertir modelos abiertos ya entrenados, y el uso más claro, el de los dispositivos con poca
+  memoria.
+
+Ouro no es más listo que Qwen3-4B porque sepa más; sabe menos, y lo demuestra en MMLU. Es mejor en
+matemáticas porque piensa cuatro veces cada token con lo poco que sabe. Esa es toda la idea, y
+también su límite.

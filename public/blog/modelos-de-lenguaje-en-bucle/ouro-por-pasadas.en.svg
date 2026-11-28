@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img"
+ aria-label="Line chart of Ouro-1.4B's accuracy by number of passes, from 1 to 8. On MMLU, the base model goes from 41.2 with one pass to 60.4 with two, 66.7 with three and 67.5 with four, then slowly drops to 64.5 with eight. On AIME 2024, the reasoning version goes from 0 with one pass to 37.3, 62.3 and 65.0 with four, then falls to 60.7, 50.7, 42.3 and 38.7 with eight. A vertical line marks the four passes it was trained with; to its right, shaded, the extra passes.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #86948a; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.10); }
+  .bx.w { stroke: #fbbf24; fill: rgba(251,191,36,0.10); }
+  .bx.b { stroke: #8ab4f8; fill: rgba(138,180,248,0.10); }
+  .lb { font-size: 13px; font-weight: 600; text-anchor: middle; }
+  .sb { font-size: 12px; fill: #86948a; text-anchor: middle; }
+  .tx { font-size: 12px; }
+  .sm { font-size: 12px; fill: #86948a; }
+  .hd { font-size: 11px; fill: #86948a; letter-spacing: 0.1em; }
+  .vl { font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .m { fill: #4edea3; }
+  .w { fill: #fbbf24; }
+  .b { fill: #8ab4f8; }
+  .ar { fill: none; stroke: #86948a; stroke-width: 1.2; marker-end: url(#a); }
+  .ar.m { stroke: #4edea3; marker-end: url(#am); }
+  .ar.d { stroke: #fbbf24; stroke-dasharray: 4 3; marker-end: url(#aw); }
+  .gr { stroke: #3b3b3e; stroke-width: 1; }
+  .ln { fill: none; stroke-width: 2.2; }
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#86948a"/></marker><marker id="am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#4edea3"/></marker><marker id="aw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#fbbf24"/></marker></defs>
+<text class="hd" x="40.0" y="28.0">OURO-1.4B: ACCURACY BY NUMBER OF PASSES</text>
+<rect x="395.0" y="60.0" width="335.0" height="260.0" fill="rgba(255,180,171,0.06)"/>
+<text class="sm" x="724.0" y="76.0" style="text-anchor:end">more passes than in training</text>
+<line class="gr" x1="70.0" y1="320.0" x2="730.0" y2="320.0"/>
+<text class="sm" x="60.0" y="324.0" style="text-anchor:end">0</text>
+<line class="gr" x1="70.0" y1="255.0" x2="730.0" y2="255.0"/>
+<text class="sm" x="60.0" y="259.0" style="text-anchor:end">20</text>
+<line class="gr" x1="70.0" y1="190.0" x2="730.0" y2="190.0"/>
+<text class="sm" x="60.0" y="194.0" style="text-anchor:end">40</text>
+<line class="gr" x1="70.0" y1="125.0" x2="730.0" y2="125.0"/>
+<text class="sm" x="60.0" y="129.0" style="text-anchor:end">60</text>
+<line class="gr" x1="70.0" y1="60.0" x2="730.0" y2="60.0"/>
+<text class="sm" x="60.0" y="64.0" style="text-anchor:end">80</text>
+<text class="sm" x="70.0" y="340.0" style="text-anchor:middle">1</text>
+<text class="sm" x="162.9" y="340.0" style="text-anchor:middle">2</text>
+<text class="sm" x="255.7" y="340.0" style="text-anchor:middle">3</text>
+<text class="sm" x="348.6" y="340.0" style="text-anchor:middle">4</text>
+<text class="sm" x="441.4" y="340.0" style="text-anchor:middle">5</text>
+<text class="sm" x="534.3" y="340.0" style="text-anchor:middle">6</text>
+<text class="sm" x="627.1" y="340.0" style="text-anchor:middle">7</text>
+<text class="sm" x="720.0" y="340.0" style="text-anchor:middle">8</text>
+<text class="sb" x="395.0" y="364.0">passes through the whole stack</text>
+<line x1="348.6" y1="60.0" x2="348.6" y2="320.0" stroke="#fbbf24" stroke-dasharray="4 3"/>
+<text class="tx w" x="342.6" y="312.0" style="text-anchor:end">trained with 4</text>
+<path class="ln" stroke="#4edea3" d="M70.0,186.1 L162.9,123.6 L255.7,103.2 L348.6,100.8 L441.4,103.4 L534.3,106.2 L627.1,107.8 L720.0,110.4"/>
+<circle cx="70.0" cy="186.1" r="3.5" fill="#4edea3"/>
+<circle cx="162.9" cy="123.6" r="3.5" fill="#4edea3"/>
+<circle cx="255.7" cy="103.2" r="3.5" fill="#4edea3"/>
+<circle cx="348.6" cy="100.8" r="3.5" fill="#4edea3"/>
+<circle cx="441.4" cy="103.4" r="3.5" fill="#4edea3"/>
+<circle cx="534.3" cy="106.2" r="3.5" fill="#4edea3"/>
+<circle cx="627.1" cy="107.8" r="3.5" fill="#4edea3"/>
+<circle cx="720.0" cy="110.4" r="3.5" fill="#4edea3"/>
+<text class="tx" x="70.0" y="174.1" style="text-anchor:middle;fill:#4edea3">41.2</text>
+<text class="tx" x="348.6" y="88.8" style="text-anchor:middle;fill:#4edea3">67.5</text>
+<text class="tx" x="720.0" y="98.4" style="text-anchor:middle;fill:#4edea3">64.5</text>
+<path class="ln" stroke="#8ab4f8" d="M70.0,320.0 L162.9,198.7 L255.7,117.4 L348.6,108.8 L441.4,122.8 L534.3,155.3 L627.1,182.4 L720.0,194.3"/>
+<circle cx="70.0" cy="320.0" r="3.5" fill="#8ab4f8"/>
+<circle cx="162.9" cy="198.7" r="3.5" fill="#8ab4f8"/>
+<circle cx="255.7" cy="117.4" r="3.5" fill="#8ab4f8"/>
+<circle cx="348.6" cy="108.8" r="3.5" fill="#8ab4f8"/>
+<circle cx="441.4" cy="122.8" r="3.5" fill="#8ab4f8"/>
+<circle cx="534.3" cy="155.3" r="3.5" fill="#8ab4f8"/>
+<circle cx="627.1" cy="182.4" r="3.5" fill="#8ab4f8"/>
+<circle cx="720.0" cy="194.3" r="3.5" fill="#8ab4f8"/>
+<text class="tx" x="84.0" y="314.0" style="text-anchor:start;fill:#8ab4f8">0.0</text>
+<text class="tx" x="348.6" y="128.8" style="text-anchor:middle;fill:#8ab4f8">65.0</text>
+<text class="tx" x="720.0" y="214.3" style="text-anchor:middle;fill:#8ab4f8">38.7</text>
+<line x1="430" y1="24" x2="452" y2="24" stroke="#4edea3" stroke-width="2.2"/>
+<text class="tx" x="458.0" y="28.0">MMLU (base model)</text>
+<line x1="430" y1="44" x2="452" y2="44" stroke="#8ab4f8" stroke-width="2.2"/>
+<text class="tx" x="458.0" y="48.0">AIME 2024 (reasoning version)</text>
+</svg>
