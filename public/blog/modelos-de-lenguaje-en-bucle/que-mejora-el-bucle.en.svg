@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img"
+ aria-label="Two panels with Ouro's results on synthetic tasks. On the left, what fits in the weights: with made-up biographies, looped and plain models store the same, about 2 bits per parameter. On the right, what gets done with them: on modular arithmetic with 24 operations, a 2-layer model is right 7.5% of the time; the same 2 layers with six passes, 78.0%; and a 12-layer model with no loop, with the same compute as the six passes, 34.8%.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #86948a; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.10); }
+  .bx.w { stroke: #fbbf24; fill: rgba(251,191,36,0.10); }
+  .bx.b { stroke: #8ab4f8; fill: rgba(138,180,248,0.10); }
+  .lb { font-size: 13px; font-weight: 600; text-anchor: middle; }
+  .sb { font-size: 12px; fill: #86948a; text-anchor: middle; }
+  .tx { font-size: 12px; }
+  .sm { font-size: 12px; fill: #86948a; }
+  .hd { font-size: 11px; fill: #86948a; letter-spacing: 0.1em; }
+  .vl { font-size: 13px; font-weight: 700; text-anchor: middle; }
+  .m { fill: #4edea3; }
+  .w { fill: #fbbf24; }
+  .b { fill: #8ab4f8; }
+  .ar { fill: none; stroke: #86948a; stroke-width: 1.2; marker-end: url(#a); }
+  .ar.m { stroke: #4edea3; marker-end: url(#am); }
+  .ar.d { stroke: #fbbf24; stroke-dasharray: 4 3; marker-end: url(#aw); }
+  .gr { stroke: #3b3b3e; stroke-width: 1; }
+  .ln { fill: none; stroke-width: 2.2; }
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#86948a"/></marker><marker id="am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#4edea3"/></marker><marker id="aw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#fbbf24"/></marker></defs>
+<text class="hd" x="40.0" y="28.0">WHAT FITS IN THE WEIGHTS</text>
+<text class="hd" x="300.0" y="28.0">WHAT GETS DONE WITH THEM</text>
+<rect class="bx b" x="60.0" y="80.0" width="60.0" height="170.0" rx="3"/>
+<text class="vl" x="90.0" y="72.0">≈ 2</text>
+<text class="sb" x="90.0" y="268.0">no loop</text>
+<rect class="bx m" x="150.0" y="80.0" width="60.0" height="170.0" rx="3"/>
+<text class="vl" x="180.0" y="72.0">≈ 2</text>
+<text class="sb" x="180.0" y="268.0">looped</text>
+<text class="sm" x="40.0" y="290.0">bits per parameter</text>
+<text class="sm" x="40.0" y="308.0">Synthetic biographies:</text>
+<text class="sm" x="40.0" y="324.0">both store the same.</text>
+<rect class="bx " x="320.0" y="237.2" width="90.0" height="12.8" rx="3"/>
+<text class="vl" x="365.0" y="229.2">7.5%</text>
+<text class="lb" x="365.0" y="268.0">2 layers</text>
+<text class="sb" x="365.0" y="284.0">one pass</text>
+<rect class="bx m" x="460.0" y="117.4" width="90.0" height="132.6" rx="3"/>
+<text class="vl" x="505.0" y="109.4">78.0%</text>
+<text class="lb" x="505.0" y="268.0">2 layers</text>
+<text class="sb" x="505.0" y="284.0">six passes</text>
+<rect class="bx b" x="600.0" y="190.8" width="90.0" height="59.2" rx="3"/>
+<text class="vl" x="645.0" y="182.8">34.8%</text>
+<text class="lb" x="645.0" y="268.0">12 layers</text>
+<text class="sb" x="645.0" y="284.0">one pass</text>
+<line class="gr" x1="300" y1="250.0" x2="740" y2="250.0"/>
+<text class="sm" x="320.0" y="308.0">accuracy on modular arithmetic, 24 operations</text>
+<text class="sm" x="300.0" y="52.0">The six passes have the parameters of 2 layers</text>
+<text class="sm" x="300.0" y="68.0">and the compute of 12.</text>
+</svg>
