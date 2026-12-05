@@ -1,0 +1,634 @@
+---
+slug: cuantizacion-de-llm
+title: "Quantizing a language model: from 16 bits to 4 and (almost) nothing lost"
+date: "2026-12-05"
+minutes: 26
+summary: "Quantization stores a model's weights in fewer bits: a 70-billion-parameter model shrinks from 141 GB to 40 and fits on a single card. Why it works, what a scale and a zero point are, why outliers make everything harder, what GPTQ, AWQ, SmoothQuant and rotations do, how to measure what is lost, and where the field is heading, with models that now ship in 4 bits from day one."
+draft: false
+reading:
+  - kind: paper
+    title: "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers"
+    authors: "Elias Frantar, Saleh Ashkboos, Torsten Hoefler and Dan Alistarh"
+    year: "2023"
+    venue: "ICLR 2023"
+    lang: en
+    url: "https://arxiv.org/abs/2210.17323"
+    note: "The method that made it practical to quantize a 175-billion-parameter model to 4 bits in a few hours. Section 4 walks through how each weight's error is spread over the ones still to come."
+  - kind: paper
+    title: "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration"
+    authors: "Ji Lin, Jiaming Tang, Haotian Tang, Shang Yang and others"
+    year: "2024"
+    venue: "MLSys 2024"
+    lang: en
+    url: "https://arxiv.org/abs/2306.00978"
+    note: "Why not every weight matters equally, and how to protect the important ones without storing them separately. Figure 2 sums up the idea in three drawings."
+  - kind: paper
+    title: "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale"
+    authors: "Tim Dettmers, Mike Lewis, Younes Belkada and Luke Zettlemoyer"
+    year: "2022"
+    venue: "NeurIPS 2022"
+    lang: en
+    url: "https://arxiv.org/abs/2208.07339"
+    note: "The discovery of outliers in the activations and of the phase shift around 6.7 billion parameters. Section 4 describes them in detail."
+  - kind: paper
+    title: "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models"
+    authors: "Guangxuan Xiao, Ji Lin, Mickael Seznec, Hao Wu, Julien Demouth and Song Han"
+    year: "2023"
+    venue: "ICML 2023"
+    lang: en
+    url: "https://arxiv.org/abs/2211.10438"
+    note: "How to move the difficulty from the activations to the weights with one division and one multiplication. Figure 4 shows it with toy numbers."
+  - kind: paper
+    title: "QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs"
+    authors: "Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci and others"
+    year: "2024"
+    venue: "NeurIPS 2024"
+    lang: en
+    url: "https://arxiv.org/abs/2404.00456"
+    note: "Rotating the activations with Hadamard matrices so that no outlier survives, then quantizing everything to 4 bits. Figure 1 shows the before and after."
+  - kind: paper
+    title: "QLoRA: Efficient Finetuning of Quantized LLMs"
+    authors: "Tim Dettmers, Artidoro Pagnoni, Ari Holtzman and Luke Zettlemoyer"
+    year: "2023"
+    venue: "NeurIPS 2023"
+    lang: en
+    url: "https://arxiv.org/abs/2305.14314"
+    note: "Fine-tuning a 65-billion-parameter model on a single card, with the base in 4 bits. Introduces the NF4 format and double quantization."
+  - kind: paper
+    title: "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache"
+    authors: "Zirui Liu, Jiayi Yuan, Hongye Jin and others"
+    year: "2024"
+    venue: "ICML 2024"
+    lang: en
+    url: "https://arxiv.org/abs/2402.02750"
+    note: "Why the keys and values in the cache are quantized along different directions. Figure 2 shows where each one keeps its outliers."
+  - kind: paper
+    title: "The case for 4-bit precision: k-bit Inference Scaling Laws"
+    authors: "Tim Dettmers and Luke Zettlemoyer"
+    year: "2023"
+    venue: "ICML 2023"
+    lang: en
+    url: "https://arxiv.org/abs/2212.09720"
+    note: "Over 35,000 experiments to settle whether a big model with few bits beats a small one with many. For a fixed memory budget, the answer is 4 bits."
+  - kind: paper
+    title: "\"Give Me BF16 or Give Me Death\"? Accuracy-Performance Trade-Offs in LLM Quantization"
+    authors: "Eldar Kurtic, Alexandre Marques, Shubhra Pandit, Mark Kurtz and Dan Alistarh"
+    year: "2025"
+    venue: "ACL 2025"
+    lang: en
+    url: "https://arxiv.org/abs/2411.02355"
+    note: "Half a million evaluations of quantized Llama 3.1 models, with a guide to which format to pick for each card and workload."
+  - kind: paper
+    title: "Scaling Laws for Precision"
+    authors: "Tanishq Kumar, Zachary Ankner, Benjamin F. Spector and others"
+    year: "2025"
+    venue: "ICLR 2025"
+    lang: en
+    url: "https://arxiv.org/abs/2411.04330"
+    note: "Why a model trained on more data suffers more when quantized, and what that means for training in low precision."
+areas: ["ia"]
+cover: "/blog/cuantizacion-de-llm/formatos-numericos.en.svg"
+tags: ["llm", "deep-learning", "rendimiento"]
+aiImages: false
+---
+
+{/*
+  BLOG-29: Quantizing a language model: from 16 bits to 4 and (almost) nothing lost.
+  English version of content/blog/es/cuantizacion-de-llm.mdx; the Spanish file's header holds the
+  author notes (thesis, every cited number and where it comes from).
+
+  The alt of each <img> is the English aria-label written by
+  scripts/figures/cuantizacion-de-llm/make_svgs.py: change one, change the other. The widget's
+  numbers come from src/features/blog/figures/quantizer/model.ts and are pinned in its test.
+*/}
+
+Llama 3.1 70B, Meta's open model with 70.6 billion parameters, takes up 141 GB when every parameter is
+stored in 16 bits, which is how it is released. The most common GPU in data centres, NVIDIA's H100, has
+80 GB, so running it takes at least two, and in practice more, because the model needs room for other
+things while it generates. With each parameter in a little over 4 bits, the same model takes about
+40 GB and fits on a single card, or on a laptop with 64 GB of memory.
+
+Storing a model's numbers in fewer bits than it was trained with is called **quantization**. It is why
+you can run a large language model (LLM) at home, why providers can serve more users on the same
+hardware, and why some of the newest open models are released directly in 4 bits. The surprise is how
+little it costs: with today's techniques, going from 16 bits to 8 loses less than the margin of error of
+the evaluations, and going to 4 loses, on many tasks, only a little more.
+
+This post covers why models are quantized, how a number is stored in a few bits, what makes it hard,
+which techniques exist, how to measure what is lost, how it is done in practice and where the field is
+going. Every figure comes from a published source, linked where it appears, except the widget's, which
+come from a small example you can play with.
+
+## Why quantize
+
+A language model is, above all, a huge collection of numbers: the **weights**, learned during training
+and fixed afterwards. When the model reads a text, each token enters as a vector and passes through
+dozens of layers, and in each one it is multiplied by weight matrices. The vectors those operations
+produce, the intermediate results that change with every text, are called **activations**.
+
+The first reason to quantize is **memory**. A weight takes 4 bytes in 32 bits, 2 in 16, 1 in 8 and half
+a byte in 4. An 8-billion-parameter model goes from 16 GB in 16 bits to 4 GB in 4 bits, which is the
+difference between needing a data-centre card and a gaming one.
+
+<figure>
+  <img
+    src="/blog/cuantizacion-de-llm/memoria-70b.en.svg"
+    alt="Horizontal bars with the memory of Llama 3.1 70B, which has 70.6 billion parameters. The weights take 141 GB in BF16, 71 in 8 bits, 40 in 4.5 bits and 22 in 2.5 bits. The KV cache for 128,000 tokens takes 43 GB in 16 bits and 21 in 8. Two vertical lines mark 24 GB, the memory of a consumer card, and 80 GB, an H100's: in 16 bits the weights do not fit even in the second, and in 4.5 bits they fit in it with room for the cache."
+    width="760"
+    height="340"
+  />
+  <figcaption>
+    Memory of Llama 3.1 70B by the number of bits per number (my own arithmetic: parameters times bits
+    over 8). The cache grows with the text; here, at the model's maximum context.
+  </figcaption>
+</figure>
+
+The weights are not the only thing in memory. The model generates one token at a time, and to avoid
+recomputing everything that came before at each step, it keeps two vectors per layer for every token it
+has seen, which attention needs: the keys and the values. This is the **KV cache** (key-value cache),
+and it grows with the text. In Llama 3.1 8B it takes 128 KiB per token, so a 128,000-token context needs
+16 GiB, as much as the weights themselves in 16 bits. It can be quantized too.
+
+The second reason is less obvious and more important: **speed**. To generate each token, the model has
+to read all its weights from the card's memory, and it does very little with each one, a multiply and an
+add. A modern card can do hundreds of operations in the time it takes to fetch one byte, so when it
+generates one token at a time it spends most of its time waiting for data; the
+[post on GPUs](/en/blog/de-videojuegos-a-llm) covers that bottleneck in detail. The upshot is simple
+arithmetic: the ceiling on tokens per second is the memory bandwidth divided by the bytes read per token.
+An RTX 4090 reads about 1,008 GB per second, so with a 16 GB model the ceiling is about 63 tokens per
+second, and with the same model in 4.5 GB, about 220. **Fewer bits per weight means, almost in
+proportion, more tokens per second.**
+
+That holds for the phase that writes the answer token by token, called decoding. The other phase,
+reading the input, called prefill, processes every token of the prompt at once and reuses each weight
+thousands of times, so there the limit is compute. Quantizing only the weights does not speed it up; the
+activations have to be quantized too, so the card's low-precision units can do the work. On an H100,
+8-bit floating-point operations run at twice the speed of 16-bit ones: about 1,979 trillion per second
+against 989.
+
+The third reason is **energy**, which is money. Moving data costs far more than computing with it: in
+the measurements Mark Horowitz presented at [ISSCC 2014](https://doi.org/10.1109/ISSCC.2014.6757323),
+the leading chip design conference, multiplying two 32-bit floating-point numbers cost 3.7 picojoules
+and reading 32 bits from main memory, 640.
+
+## How a number is stored
+
+To see what quantization loses, it helps to look at how a number is stored in bits. There are two
+families.
+
+**Integers** spread their values evenly. With 8 bits and a sign they run from −128 to 127, always the
+same distance apart; with 4 bits, from −8 to 7.
+
+**Floating-point** numbers are stored like scientific notation: a sign bit, some **exponent** bits that
+give the power of two and some **mantissa** bits that give the digits. The exponent sets the range, how
+large or small the number can be; the mantissa sets the precision. That is why they are dense near zero
+and sparse far from it: the gap between neighbours grows with their size, and the relative error stays
+roughly constant.
+
+<figure>
+  <img
+    src="/blog/cuantizacion-de-llm/formatos-numericos.en.svg"
+    alt="Eight rows, one per format, with one box per bit. FP32 has 1 sign bit, 8 exponent bits and 23 mantissa bits, and reaches 3.4 times 10 to the 38. BF16 has 1, 8 and 7: the same range with far less precision. FP16 has 1, 5 and 10, and reaches 65,504. FP8 E5M2 has 1, 5 and 2, and reaches 57,344; FP8 E4M3, 1, 4 and 3, and reaches 448. INT8 is 8 bits of signed integer, from minus 128 to 127. FP4 E2M1 has 1, 2 and 1, and reaches 6. INT4 is 4 bits of integer, from minus 8 to 7. The exponent sets the range and the mantissa the precision."
+    width="760"
+    height="330"
+  />
+  <figcaption>
+    The formats in this post. In floating point, exponent bits buy range and mantissa bits buy
+    precision; integers space their values evenly.
+  </figcaption>
+</figure>
+
+- **FP32**, 32 bits: the classic format for training neural networks. Today it is mostly used to
+  accumulate sums and, during training, for the master copy of the weights.
+- **FP16**, 16 bits with 5 for the exponent: good precision, but it tops out at 65,504, and some values
+  overflow it during training.
+- **BF16** (brain floating point), 16 bits with FP32's 8 exponent bits and only 7 for the mantissa:
+  Google Brain designed it for its TPU processors. Almost every current model is trained and released in
+  it, so "the original model" in this post is nearly always the BF16 one.
+- **FP8**, 8 bits, in the two variants [NVIDIA, Arm and Intel proposed together](https://arxiv.org/abs/2209.05433)
+  in 2022: E4M3 (up to 448) for weights and activations, and E5M2 (up to 57,344) for training gradients,
+  which need more range.
+- **INT8** and **INT4**: 8- and 4-bit integers.
+- **FP4 E2M1**: 4-bit floating point that can only be 0, 0.5, 1, 1.5, 2, 3, 4 or 6, positive or
+  negative. That is why it never travels alone, but always with a scale, as we will see shortly.
+
+Why not train in few bits from the start? Because training adds millions of tiny updates to each weight,
+and with few bits those updates vanish in the rounding. A trained model, on the other hand, only needs
+its weights to stay close enough to the originals. That asymmetry is what makes quantization possible.
+
+## Quantizing: scale, zero and rounding
+
+Quantizing a group of numbers to 4-bit integers means choosing a **scale** that maps their range onto
+the integers' range, dividing each number by it and rounding. To use the number, you multiply the
+integer by the scale, which is called **dequantizing**, and get back an approximation of the original.
+
+An example with eight weights:
+
+```text
+weights:     0.12  −0.48   0.33   0.05  −0.21   0.91  −0.07   0.40
+```
+
+In the **symmetric** version, the range is centred on zero and uses the integers from −7 to 7 (−8 is
+left out so both sides match). The largest weight in absolute value is 0.91, so the scale is
+0.91 / 7 = 0.13. Each weight is divided by 0.13 and rounded:
+
+```text
+integers:       1     −4      3      0     −2      7     −1      3
+dequantized:   0.13  −0.52   0.39   0.00  −0.26   0.91  −0.13   0.39
+error:         0.01   0.04   0.06   0.05   0.05   0.00   0.06   0.01
+```
+
+No error exceeds 0.065, half the scale: that is the furthest a number can be from its nearest integer.
+What gets stored is eight 4-bit integers and the scale in 16 bits, 48 bits in all, against 128 for the
+eight weights in BF16.
+
+The **asymmetric** version fits the range to the group's minimum and maximum and uses all 16 integers,
+from 0 to 15. Besides the scale, (0.91 − (−0.48)) / 15 ≈ 0.093, it stores a **zero point**, the integer
+that stands for zero, here 5. The step is finer and the worst error drops to about 0.046, at the cost of
+one more number to store. It pays off when the values are not centred on zero, as with many activations.
+
+Two more choices. The range does not have to reach the most extreme value: if you **clip** it, that value
+comes out worse but all the others gain resolution, and many methods search for the clipping that
+minimises the total error. And **rounding** is usually to the nearest value, although low-precision
+training uses stochastic rounding, which goes up or down at random with a probability that depends on
+how close each side is, so small updates are not lost on average.
+
+When only the weights are quantized, the usual approach is to store them in 4 bits, read them from memory
+that way and dequantize them to BF16 inside the processor just before multiplying. That saves memory and
+bandwidth, which is what limits generation, but the arithmetic is still 16-bit.
+
+The widget does exactly this with a row of 64 weights, drawn at random with the bell shape a model's
+weights tend to have.
+
+<PostFigure
+  id="quantizer"
+  caption="A row of 64 synthetic weights quantized with the method in this section. The error is measured against the typical size of a weight in the row (its root mean square without the outlier), and the bits per weight include each group's scale, and its zero point if there is one, at 16 bits each. The rotation is a 64 by 64 Hadamard matrix, as in QuaRot."
+  height={800}
+/>
+
+With 4 bits and a single scale for the whole row, the mean error is 10.1% of a typical weight, and the
+weights use 13 of the 15 available levels. With 8 bits it drops to 0.5%; with 3 it rises to 25%, and
+with 2, to 73%. At 2 bits symmetric only three values are left, −1, 0 and 1, an extreme case that will
+come back later.
+
+## Granularity: how many weights share a scale
+
+The scale is a compromise. If one number has to serve many weights, it must cover the largest of them,
+and the rest are left with little resolution. If every few weights get their own, the error falls, but
+each scale takes up space. How many weights share a scale is called the **granularity**.
+
+<figure>
+  <img
+    src="/blog/cuantizacion-de-llm/granularidad.en.svg"
+    alt="Three identical matrices of 8 rows by 16 columns, coloured by which weights share a scale. In the first, per tensor, the whole matrix has one colour: one scale for everything. In the second, per channel, each row has its own colour: one scale per row. In the third, per group, each row is split into four runs of four weights, each with its own colour: one scale every few weights in a row. More scales give more precision and cost more bits of metadata."
+    width="760"
+    height="300"
+  />
+  <figcaption>
+    The three usual granularities. In real models, groups hold 16 to 128 weights.
+  </figcaption>
+</figure>
+
+- **Per tensor**: one scale for the whole matrix, millions of weights. It works in 8 bits and not much
+  below.
+- **Per channel**: one scale for each row of the matrix, that is, for each output neuron. The norm in 8
+  bits.
+- **Per group**: one scale every few consecutive weights in a row. The norm in 4 bits: the classic
+  methods use groups of 128, and llama.cpp, the most widely used CPU inference library, blocks of 32.
+
+Scales are paid for in bits per weight. A 16-bit scale every 128 weights adds 0.125 bits; every 32, half
+a bit. That is why a "4-bit" format almost never takes 4 bits per weight: llama.cpp's Q4_0, with blocks
+of 32 and a 16-bit scale, takes 4.5, and its asymmetric sibling, Q4_1, which also stores the minimum,
+takes 5. The widget's second readout does the same sum.
+
+The trend is for hardware to understand groups natively. In 2023, AMD, Arm, Intel, Meta, Microsoft,
+NVIDIA and Qualcomm published the [microscaling formats](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)
+(MX) through the Open Compute Project: blocks of 32 values sharing an 8-bit scale that can only be a
+power of two. MXFP4, the best known, pairs FP4 E2M1 values with that scale: 4.25 bits per weight. NVIDIA
+added its own with the Blackwell generation, NVFP4: blocks of 16 with a scale in FP8 E4M3, which is not
+restricted to powers of two, plus a global scale per tensor, for 4.5 bits per weight. Those cards
+multiply directly in these formats, with the scale applied by the hardware itself, so they save memory
+and compute at the same time.
+
+## The outlier problem
+
+If all of a model's numbers had the bell shape of the example, this post would end here. The weights
+come fairly close. The activations do not.
+
+In 2022, Tim Dettmers and his co-authors at the University of Washington, Meta and Hugging Face studied
+what happened when ever larger models were quantized to 8 bits, and found a
+[phase shift](https://arxiv.org/abs/2208.07339) at around 6.7 billion parameters. From that size on, a
+handful of activation dimensions (just six across the whole model at that size) take values up to 20
+times larger than the rest, in every layer and at three out of four positions in the text. They are not
+noise: removing those dimensions, about 0.1% of the total, makes the model's perplexity, a measure of how
+surprised it is by a text, worse by 600 to 1,000%. They are few, huge and essential.
+
+It is the worst case for a shared scale. If a group holds a value 20 times larger than the others, the
+scale must cover it, and everything else falls onto the levels closest to zero. The widget's "One
+outlier" button replaces one of the 64 weights with 12, about 14 times the average size of the rest: the
+mean error jumps from 10.1% to 52.9%, and the weights use only 5 of the 15 levels. Almost the whole range
+is spent on a single number.
+
+Dettmers's fix, [LLM.int8()](https://arxiv.org/abs/2208.07339), was to split them off: the dimensions
+with outliers are multiplied in 16 bits and the remaining 99.9% in 8. It loses no quality, but mixing
+precisions inside a matrix multiplication is slow. Later work from Cohere, presented at NeurIPS 2023,
+refined the diagnosis: outliers are [not an inevitable consequence of
+scale](https://arxiv.org/abs/2305.19268), but of how the model is trained.
+
+This problem explains the notation you see everywhere: W for the weights, A for the activations, KV for
+the cache, each followed by its number of bits. **W4A16** means 4-bit weights and 16-bit activations;
+**W8A8**, everything in 8; **W4A4KV4**, everything in 4. Difficulty rises in that order, for two reasons.
+
+The first is that the weights are known in advance and can be studied at leisure, once. Activations
+change with every text and have to be quantized on the fly.
+
+The second is subtler. Activation outliers always sit in the same dimensions, so the natural fix would be
+one scale per dimension. But when an activation is multiplied by a matrix, each of its dimensions is
+multiplied by a different row of weights and the results are summed, and a different scale for each term
+cannot be factored out of the sum: the advantage of multiplying in integers is lost. Activation scales
+have to be per token, and per token the outliers ruin everything.
+
+## Techniques after training
+
+Most techniques work on a model that has already been trained, without training it again. This is
+**post-training quantization** (PTQ), as opposed to **quantization-aware training** (QAT), which comes
+later. Many use a few hundred sample texts, the **calibration data**, to see which activations the model
+produces and decide how to quantize from them. The texts need no labels, and the process takes minutes to
+hours.
+
+**Round-to-nearest** (RTN). This is what the widget does: a scale per group and rounding. It needs no
+calibration and is the baseline everything else is compared with. In 8 bits it loses almost nothing; in
+4 bits with small groups it is acceptable, and in 3 it falls apart.
+
+**[GPTQ](https://arxiv.org/abs/2210.17323)**, by Elias Frantar and Dan Alistarh's group at IST Austria
+and ETH Zurich, published in October 2022. Its idea is that the error from rounding one weight does not
+have to stay where it is. The method quantizes each matrix one column at a time, and every time it rounds
+a weight it adjusts the not-yet-quantized weights in the same row to make up for the error, so that the
+layer's output on the calibration data changes as little as possible. How much to move each one depends
+on how the layer's inputs relate to each other: if two inputs tend to go together, an error on one weight
+can be offset by the other. That information comes from the second derivatives of the layer's error, the
+Hessian matrix, which for a linear layer comes from multiplying the calibration inputs by themselves. The
+idea goes back to Optimal Brain Surgeon, a 1993 method for pruning networks that used the same
+information to decide which weights to remove and how to redistribute the loss. GPTQ quantized OPT-175B,
+Meta's 175-billion-parameter open model, to 3 and 4 bits in 4.2 hours on a single A100 card, and ran it
+on a single card for the first time.
+
+**[AWQ](https://arxiv.org/abs/2306.00978)** (activation-aware weight quantization), from Song Han's
+group at MIT, released in June 2023 and named best paper at MLSys 2024, one of the main conferences on
+systems for machine learning. Its starting point is that not all weights matter equally: between 0.1 and
+1% are far more important than the rest, and they are spotted not by their own size but by the size of
+the activations they multiply. In one of its experiments, keeping just those weights in 16 bits brought
+the quantized model's perplexity down from 43.2 to 13.0. But mixing precisions is slow, so AWQ does
+something else: it multiplies those channels by a factor before quantizing and divides the matching
+activation by the same factor, which leaves the result unchanged. Being larger, the important weights
+suffer proportionally less error. It finds the factors without backpropagation, so it does not overfit
+the calibration data. The main inference engines, such as vLLM, support it.
+
+**[SmoothQuant](https://arxiv.org/abs/2211.10438)**, from the same MIT group with NVIDIA, from November
+2022, tackles W8A8 with the same trick in reverse: it divides each activation dimension by a factor and
+multiplies the matching row of weights by it. That is how the missing per-dimension scale gets folded
+into the weights, and it **moves the difficulty from the activations to the weights**, which tolerate it
+better. One parameter, α, sets how much is moved; 0.5 works for most models. The result was W8A8 with
+negligible loss, up to 1.56 times faster and with half the memory: OPT-175B could now be served on half
+as many cards.
+
+**Rotations.** [QuaRot](https://arxiv.org/abs/2404.00456), from ETH Zurich, EPFL, IST Austria and
+Microsoft, from March 2024, deals with outliers another way. If an activation is multiplied by an
+orthogonal matrix before the layer, and the weights by its transpose, the result does not change: it is a
+rotation that undoes itself. But the rotated vector has no outliers left, because the energy of that huge
+dimension is spread across all of them. QuaRot uses Hadamard matrices, whose entries all have the same
+absolute value, so they spread any spike evenly and can be applied very quickly. With that it quantizes
+weights, activations and cache to 4 bits: Llama 2 70B loses at most 0.47 points of perplexity on
+WikiText-2, a test text drawn from Wikipedia, keeps 99% of its zero-shot performance and prefills up to
+3.33 times faster. The widget's "Outlier and rotation" button shows it: with the same outlier and the same
+4.25 bits per weight, the error falls from 52.9% to 13.5%, close to the 10.1% without an outlier, whereas
+splitting the row into groups of 16 only brings it down to 29.9% and costs 5 bits per weight.
+[SpinQuant](https://arxiv.org/abs/2405.16406), from Meta, learns the rotations instead of fixing them;
+on Llama 2 7B with everything in 4 bits it leaves a gap of 2.9 points to the original on reasoning tasks.
+
+**Codebooks.** Below 3 bits, rounding each weight on its own stops working, and the techniques that reach
+2 bits quantize **several weights at once**: they store the index of an entry in a dictionary of vectors,
+a codebook, like the product quantization in the [post on vector indexes](/en/blog/indices-vectoriales).
+[QuIP#](https://arxiv.org/abs/2402.04396), from Cornell University, rotates the weights with Hadamard
+matrices and quantizes groups of eight with a codebook built on the E8 lattice, an exceptionally regular
+arrangement of points in eight dimensions. [AQLM](https://arxiv.org/abs/2401.06118), from Yandex and IST
+Austria, adds up entries from several learned codebooks. In early 2024 they were the best below 3 bits,
+at the cost of slower quantization and operations that are harder to accelerate.
+
+**llama.cpp's formats.** People who run models on their own computer usually do it with
+[llama.cpp](https://github.com/ggml-org/llama.cpp) or with programs that use its file format, GGUF, such
+as Ollama or LM Studio. Its "K" formats (Q2_K to Q6_K) pack the weights into superblocks of 256 with
+low-bit sub-scales, and the _S, _M and _L suffixes say how many sensitive matrices keep more bits:
+Q4_K_M, one of the most popular choices, keeps some of them in 6 bits and lands just under 5 bits per
+weight. The tool can also compute an **importance matrix** from a calibration text, which records which
+weights multiply large activations, AWQ's insight, so that rounding protects them.
+
+| Technique | What it quantizes | Idea | Best suited to |
+|---|---|---|---|
+| RTN | weights | round with a scale per group | baseline; 8 bits |
+| GPTQ | weights | offset each weight's error with the ones still to come | 3-4 bits on GPU |
+| AWQ | weights | protect the channels that multiply large activations | 4 bits on GPU |
+| SmoothQuant | weights and activations | move the difficulty from the activations to the weights | W8A8 |
+| QuaRot, SpinQuant | weights, activations and cache | rotate so there are no outliers | W4A4 |
+| QuIP#, AQLM | weights | quantize several weights together with a codebook | 2-3 bits |
+| llama.cpp K-quants | weights | superblocks and more bits for sensitive matrices | CPUs and personal computers |
+
+## Quantizing more than the weights
+
+**The KV cache.** With long contexts it takes as much room as the model, and since it is read in full
+for every token, it also limits speed. It can be stored in FP8 with hardly any loss, and inference
+engines offer that as an option. Going lower has a catch: the keys have outliers in fixed dimensions, like
+the activations, and the values do not. [KIVI](https://arxiv.org/abs/2402.02750), from ICML 2024,
+quantizes the keys per dimension and the values per token, keeps the most recent tokens in full precision
+and reaches 2 bits with almost no loss in quality. On Llama 2, peak memory, weights included, falls by a
+factor of 2.6, and since larger batches fit, throughput rises 2.35 to 3.47 times.
+
+**Activations in FP8, for training too.** [DeepSeek-V3](https://arxiv.org/abs/2412.19437), from December
+2024, was trained with most of its matrix multiplications in FP8, with one scale for every 128 activation
+values and one for every 128 by 128 block of weights, and with sums accumulated in FP32. In its
+smaller-scale tests, with a trillion tokens, the loss stayed within 0.25% of BF16 training.
+
+**Fine-tuning a quantized model.** [QLoRA](https://arxiv.org/abs/2305.14314), from Dettmers and his group
+in 2023, freezes the base model in 4 bits and trains only small matrices added to its layers, the
+technique known as LoRA (low-rank adaptation). To lose as little as possible it introduced NF4
+(NormalFloat), a format whose 16 values are not evenly spaced but placed where most weights fall if they
+follow a normal distribution, and **double quantization**, which quantizes the scales too. With that,
+fine-tuning a 65-billion-parameter model fits on a 48 GB card. It is the most common way to fine-tune
+large models on a small budget.
+
+## Training with quantization in mind
+
+All the techniques so far take a model trained with no thought for quantization and try to damage it as
+little as possible. The alternative is to teach it during training, which is **quantization-aware
+training** (QAT): at every step the weights are quantized and dequantized before use, so the model sees
+the error it will suffer and learns to tolerate it. The problem is that rounding has a derivative of zero
+almost everywhere, and without a derivative there is no training. The usual fix is a deliberate cheat: in
+the backward pass, the gradient goes through the rounding as if it were not there, which is called the
+**straight-through estimator**. It works better than it sounds.
+
+There is no need to train from scratch; a short phase at the end is enough. For the [QAT versions of
+Gemma 3](https://developers.googleblog.com/en/gemma-3-quantized-aware-trained-state-of-the-art-ai-to-consumer-gpus/),
+in April 2025, Google trained for about 5,000 steps with the original model's probabilities as targets,
+and cut the quality drop from quantizing to llama.cpp's Q4_0 format by 54%. The 27-billion-parameter
+model shrinks from 54 GB to 14.1 and fits on an RTX 3090, a 24 GB consumer card.
+
+Since 2025, several of the largest open models have been released already quantized:
+
+- **gpt-oss**, from OpenAI, in August 2025: according to its [model card](https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf),
+  the expert weights of its mixture of experts (MoE, an architecture that activates only part of its
+  parameters for each token), over 90% of the total, are in MXFP4, at 4.25 bits per parameter. The large
+  model, with 116.8 billion parameters, fits on one 80 GB card.
+- **Kimi K2 Thinking**, from Moonshot AI, in November 2025: according to its
+  [announcement](https://www.kimi.com/blog/kimi-k2-thinking.html), they applied QAT with INT4 weights in
+  the experts during post-training, because ordinary quantization damaged the model's long chains of
+  reasoning. They say it generates about twice as fast, and they reported all their results with the
+  model in INT4.
+- **DeepSeek-V4**, in April 2026: according to NVIDIA's model cards and the
+  [trade press](https://www.theregister.com/2026/04/24/deepseek_v4), the experts are in FP4, trained with
+  QAT, and the rest of the model in FP8.
+
+The extreme case is **BitNet b1.58**, from Microsoft Research, in [February 2024](https://arxiv.org/abs/2402.17764):
+a model trained from scratch with weights that can only be −1, 0 or 1, the set the widget reaches at 2
+bits symmetric. Three values are log₂3 ≈ 1.58 bits, hence the name, and with them multiplying by a weight
+means adding, subtracting or doing nothing. In April 2025 they released
+[BitNet b1.58 2B4T](https://arxiv.org/abs/2504.12285), with 2 billion parameters trained on 4 trillion
+tokens: its weights, excluding embeddings, take 0.4 GB, against 1.4 for Gemma 3 1B and 2.6 for Qwen2.5
+1.5B; it generates a token in 29 milliseconds on a CPU, against 41 and 65, and its authors estimate it
+uses 0.028 joules per token against Gemma's 0.186, with comparable average quality. The small print:
+those gains only show up with its own engine, bitnet.cpp, and it remains to be seen whether the quality
+holds at tens of billions of parameters.
+
+## How to measure what is lost
+
+The most common way to compare a quantized model with the original is **perplexity** on a test text,
+and it is the most misleading: it averages over every token, nearly all of them easy, so a model can keep
+the same perplexity and get wrong exactly the few tokens that decide an answer.
+
+Benchmark scores mislead too, more subtly. A 2024 Microsoft Research study,
+[*Accuracy is Not All You Need*](https://arxiv.org/abs/2407.09141), showed that a quantized model can
+score the same as the original and still change many answers: it gets some right that the original got
+wrong and vice versa, and the two effects cancel out. The authors propose counting those flips and
+measuring the **Kullback-Leibler divergence** between the probabilities the two models assign to each
+token, a measure of how far apart two distributions are. KL compares the quantized model with the
+original, not with the right answer, which is exactly the question: does it behave the same? llama.cpp's
+tools compute it.
+
+With those caveats, this is what the broadest studies find:
+
+- **At 8 bits, practically nothing.** The study by [Red Hat and IST Austria](https://arxiv.org/abs/2411.02355),
+  with over 500,000 evaluations of the Llama 3.1 family, found that FP8 for weights and activations stays
+  within the margin of error on every test, and INT8 loses 1 to 3% per task.
+- **At 4 bits, weights only, very little.** In the same study, W4A16 is on a par with INT8 weights and
+  activations. And a simple variant of GPTQ did better than AWQ on their real-world tasks.
+- **Long contexts suffer more.** According to a study at [EMNLP 2025](https://arxiv.org/abs/2505.20276),
+  8 bits cost 0.8% on average on long-context tasks, but 4 bits can cost up to 59% in the worst
+  combination of method, model and task. And the drop is up to five times larger in other languages than
+  in English, worth remembering if your users do not write in English.
+- **So does reasoning.** In models that reason in writing before answering,
+  [W8A8 and W4A16 are almost free](https://arxiv.org/abs/2504.04823), but below that the risk is high,
+  and hard problems and models trained with reinforcement learning lose the most.
+
+That leaves the practical question: with fixed memory, which is better, a big model with few bits or a
+small one with many? Dettmers and Luke Zettlemoyer answered it with [over 35,000
+experiments](https://arxiv.org/abs/2212.09720) on models from 19 million to 176 billion parameters: for
+the same total number of bits, **4 bits is almost always best**. A 60-billion-parameter model in 4 bits
+beats a 30-billion one in 8. At 3 bits the relationship flips. The study of reasoning models reaches the
+same verdict on speed: large quantized models offer a better trade-off between quality and latency than
+small ones in BF16.
+
+The rule has limits. It was measured on short tasks, not on long contexts or reasoning, where 4 bits
+already cost more. And today's models, trained on far more data than those of 2022, quantize worse: a 2024
+study found that [Llama 3](https://arxiv.org/abs/2404.14047), trained on 15 trillion tokens, degrades
+markedly at low bit widths. The last section explains why.
+
+## How it's done, step by step
+
+**1. Look for an official version first.** If the model's authors release a QAT version, as with Gemma
+or gpt-oss, it will beat anything done afterwards. If not, there are almost always third-party versions;
+it is worth knowing which method and calibration they used.
+
+**2. Pick the format for the hardware.**
+
+- On a laptop, a computer without a powerful card or a Mac, for a single user: GGUF with llama.cpp,
+  Ollama or LM Studio. Q4_K_M is the usual starting point; Q5_K_M or Q6_K if memory allows; Q8_0 if
+  there is plenty. On a Mac, Apple's MLX library and its 4-bit models are another option.
+- On a server with NVIDIA cards and many concurrent users, with vLLM or SGLang: FP8 weights and
+  activations on the Hopper, Ada and Blackwell generations; W4A16 with GPTQ or AWQ when memory is tight
+  and batches are small; NVFP4 on Blackwell.
+- To fine-tune a model with little memory: QLoRA, with the bitsandbytes library.
+
+**3. Prepare the calibration data.** A few hundred texts similar to what the model will see: the same
+language, the same kind of task, code if it will write code.
+
+**4. Quantize.** With llama.cpp it takes two commands, one for the importance matrix and one to
+quantize:
+
+```bash
+llama-imatrix -m model-f16.gguf -f calibration.txt -o imatrix.dat
+llama-quantize --imatrix imatrix.dat model-f16.gguf model-Q4_K_M.gguf Q4_K_M
+```
+
+To serve on GPUs, [LLM Compressor](https://github.com/vllm-project/llm-compressor), from the vLLM project,
+applies GPTQ, AWQ, SmoothQuant or FP8 with a recipe of a few lines, and NVIDIA's Model Optimizer does the
+same for its own formats.
+
+**5. Evaluate against the original**, and not just with perplexity: with KL divergence on your own texts,
+on the real tasks, with contexts as long as the ones the model will receive and in the language it will be
+used in. The [post on benchmarks](/en/blog/bancos-de-pruebas) explains why public scores are not enough.
+If something breaks, the first move is to give more bits to the sensitive parts: the embeddings, the
+output layer, the first and last layers and, with long contexts, the cache.
+
+## Where it's heading
+
+**Hardware that speaks 4 bits.** NVIDIA's Blackwell generation multiplies in FP4 with block scales, and
+AMD's MI350 series supports FP4 and FP6. Formats are converging on microscaling, and much of the 2026
+research on quantization is about refining it: how to choose NVFP4's block scales
+([ScaleSweep](https://arxiv.org/abs/2606.07618)) or how to compensate the error with extra channels
+([ARCQuant](https://arxiv.org/abs/2601.07475)).
+
+**Training in 4 bits.** NVIDIA [trained a model](https://arxiv.org/abs/2509.25149) with 12 billion
+parameters on 10 trillion tokens in NVFP4, with a loss and final accuracy very close to the FP8 baseline.
+It took several of the ideas in this post: Hadamard rotations, two-dimensional block scales, stochastic
+rounding and 15% of the linear layers, mostly the last ones, kept in BF16.
+
+**Models born quantized.** gpt-oss, Kimi K2 Thinking and DeepSeek-V4 suggest the release format is now
+part of a model's design rather than a step someone else takes later. When a model is trained to live in 4
+bits, the 16-bit version stops being "the original" of which the quantized one is a worse copy.
+
+**A scaling law for precision.** There is a deeper reason for that shift. Tanishq Kumar and his
+co-authors at Harvard, Stanford, MIT and elsewhere fitted a [scaling law for
+precision](https://arxiv.org/abs/2411.04330) across more than 465 training runs: **the damage from
+quantizing a trained model grows with the amount of data it was trained on**, to the point that, past a
+threshold, training on more data makes the model you end up using, the quantized one, worse. The
+intuition is that a model trained on lots of data makes fuller use of every bit in its weights, so taking
+bits away costs more. Their experiments go up to 1.7 billion parameters and 26 billion tokens, so whether
+it extrapolates to current models is an open question. But it fits what we see: today's small models,
+trained on far more data than used to be considered optimal, are exactly the ones people want to quantize
+to run at home, and the ones that quantize worst.
+
+From here on this is my own reading. If that law holds at scale, post-training quantization will be left
+for adapting models to hardware their authors did not plan for, and the norm will be to release each
+model in the format it will run in, trained for it. Ternary weights are the most radical bet, and their
+future hangs on two questions: whether quality holds at scale, and whether anyone builds hardware that
+takes advantage of no longer needing to multiply. The likelier near-term outcome is less dramatic: 4 bits
+with block scales, trained for, as the new standard, the way BF16 became the standard for training.
+
+## Key takeaways
+
+- **Quantization stores a model's numbers in fewer bits**: a scale per group, rounding and sometimes a
+  zero point. A "4-bit" format takes between 4.25 and 5 bits per weight once its scales are counted.
+- **It saves memory and time at once**, because generating text is limited by reading the weights from
+  memory.
+- **The hard part is the outliers** in the activations: few, huge and essential. Every technique is a way
+  around them: split them off, protect them, push them into the weights or spread them out with a
+  rotation.
+- **Up to 4 bits for weights and 8 for activations, it is nearly free.** Below that, or with long
+  contexts, reasoning or languages other than English, you have to measure, with KL divergence and your
+  own tasks.
+- **With fixed memory, a big model in 4 bits beats a small one in 8 or 16**, within those limits.
+- **The future is training for low precision**: QAT, models released in MXFP4 or INT4, hardware that
+  multiplies in FP4 and, at the extreme, weights with three values.
+
+A BF16 number holds about three significant digits, and a language model almost never needs that many.
+Quantizing is working out which ones are surplus, and the research of the last few years has found that
+nearly all of them are, as long as you look after the few numbers that are not.
