@@ -1149,6 +1149,50 @@
           "label": "Empezar la primera búsqueda mientras el usuario habla",
           "note": "Supone que la petición ya se entiende un segundo antes de que termine."
         }
+      },
+      "quantizer": {
+        "percent": "{value} %",
+        "aria": "Los 64 pesos de una fila antes y después de cuantizar: el error medio es el {error} de un peso típico y se usan {used} de {available} niveles.",
+        "axis": "Cada columna es un peso: el círculo hueco es su valor original y el punto, lo que queda tras cuantizar. Las líneas horizontales son los niveles de cada grupo (a 8 bits hay demasiados para dibujarlos) y las franjas, los grupos.",
+        "axisRotated": "Se dibuja la fila ya rotada, que es la que se cuantiza. La rotación conserva las distancias, así que el error es el mismo que tendrá la fila original al deshacerla.",
+        "outlierLabel": "valor atípico",
+        "presets": {
+          "label": "Casos de ejemplo",
+          "easy": "Caso fácil",
+          "outlier": "Un valor atípico",
+          "smallGroups": "Atípico y grupos de 16",
+          "rotated": "Atípico y rotación"
+        },
+        "readout": {
+          "error": "Error medio (frente a un peso típico)",
+          "bits": "Bits por peso, con la escala",
+          "levels": "Niveles usados por grupo",
+          "levelsValue": "{used} de {available}"
+        },
+        "bits": {
+          "label": "Bits",
+          "value": "{bits}"
+        },
+        "scheme": {
+          "label": "Esquema",
+          "symmetric": "Simétrico",
+          "asymmetric": "Con punto cero",
+          "note": "El simétrico centra el rango en cero; el otro lo ajusta al mínimo y al máximo del grupo."
+        },
+        "group": {
+          "label": "Una escala por cada",
+          "row": "fila entera",
+          "value": "{size} pesos",
+          "note": "Cada escala ocupa 16 bits más (y otros 16 el punto cero)."
+        },
+        "outlier": {
+          "label": "Plantar un valor atípico",
+          "note": "Cambia un peso por 12, unas 14 veces el tamaño medio de los demás."
+        },
+        "rotate": {
+          "label": "Rotar la fila antes de cuantizar",
+          "note": "Una matriz de Hadamard reparte el atípico entre los 64 pesos."
+        }
       }
     }
   },

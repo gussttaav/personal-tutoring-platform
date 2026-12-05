@@ -6,7 +6,7 @@
  * `registry.ts`. The `Record<PostFigureId, …>` in `registry.ts` keeps the two in step.
  */
 
-export const POST_FIGURE_IDS = ["latency-budget"] as const;
+export const POST_FIGURE_IDS = ["latency-budget", "quantizer"] as const;
 
 export type PostFigureId = (typeof POST_FIGURE_IDS)[number];
 
