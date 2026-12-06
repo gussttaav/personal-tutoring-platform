@@ -17,4 +17,6 @@ import type { PostFigureId } from "./figure-ids";
 export const POST_FIGURES: Record<PostFigureId, ComponentType> = {
   // BLOG-27 — latencia-en-asistentes-de-voz.
   "latency-budget": dynamic(() => import("./latency-budget/LatencyBudget"), { ssr: false }),
+  // BLOG-29 — cuantizacion-de-llm.
+  quantizer: dynamic(() => import("./quantizer/Quantizer"), { ssr: false }),
 };

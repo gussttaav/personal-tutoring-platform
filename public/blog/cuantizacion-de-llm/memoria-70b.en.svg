@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img"
+ aria-label="Horizontal bars with the memory of Llama 3.1 70B, which has 70.6 billion parameters. The weights take 141 GB in BF16, 71 in 8 bits, 40 in 4.5 bits and 22 in 2.5 bits. The KV cache for 128,000 tokens takes 43 GB in 16 bits and 21 in 8. Two vertical lines mark 24 GB, the memory of a consumer card, and 80 GB, an H100's: in 16 bits the weights do not fit even in the second, and in 4.5 bits they fit in it with room for the cache.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #86948a; stroke-width: 1; }
+  .lb { font-size: 13px; font-weight: 600; }
+  .sb { font-size: 12px; fill: #86948a; }
+  .tx { font-size: 12px; }
+  .sm { font-size: 12px; fill: #86948a; }
+  .hd { font-size: 11px; fill: #86948a; letter-spacing: 0.1em; }
+  .vl { font-size: 12px; font-weight: 700; }
+  .gr { stroke: #3b3b3e; stroke-width: 1; }
+</style>
+<text class="hd" x="40.0" y="28.0">LLAMA 3.1 70B: HOW MUCH MEMORY IT TAKES</text>
+<line class="gr" x1="250.0" y1="68.0" x2="250.0" y2="284.0"/>
+<text class="sm" x="250.0" y="300.0" style="text-anchor:middle">0</text>
+<line class="gr" x1="325.0" y1="68.0" x2="325.0" y2="284.0"/>
+<text class="sm" x="325.0" y="300.0" style="text-anchor:middle">25</text>
+<line class="gr" x1="400.0" y1="68.0" x2="400.0" y2="284.0"/>
+<text class="sm" x="400.0" y="300.0" style="text-anchor:middle">50</text>
+<line class="gr" x1="475.0" y1="68.0" x2="475.0" y2="284.0"/>
+<text class="sm" x="475.0" y="300.0" style="text-anchor:middle">75</text>
+<line class="gr" x1="550.0" y1="68.0" x2="550.0" y2="284.0"/>
+<text class="sm" x="550.0" y="300.0" style="text-anchor:middle">100</text>
+<line class="gr" x1="625.0" y1="68.0" x2="625.0" y2="284.0"/>
+<text class="sm" x="625.0" y="300.0" style="text-anchor:middle">125</text>
+<line class="gr" x1="700.0" y1="68.0" x2="700.0" y2="284.0"/>
+<text class="sm" x="700.0" y="300.0" style="text-anchor:middle">150</text>
+<text class="sb" x="475.0" y="320.0" style="text-anchor:middle">gigabytes</text>
+<line x1="322.0" y1="58.0" x2="322.0" y2="284.0" stroke="#fbbf24" stroke-dasharray="4 3"/>
+<text class="sm" x="318.0" y="54.0" style="text-anchor:end;fill:#fbbf24">24 GB, a consumer card</text>
+<line x1="490.0" y1="58.0" x2="490.0" y2="284.0" stroke="#fbbf24" stroke-dasharray="4 3"/>
+<text class="sm" x="494.0" y="54.0" style="text-anchor:start;fill:#fbbf24">80 GB, an H100</text>
+<text class="tx" x="240.0" y="91.0" style="text-anchor:end">weights in BF16 (16 bits)</text>
+<rect x="250.0" y="76.0" width="423.6" height="22.0" rx="2" fill="#4edea3" fill-opacity="0.35" stroke="#4edea3" stroke-width="1"/>
+<text class="vl" x="679.6" y="91.0">141 GB</text>
+<text class="tx" x="240.0" y="127.0" style="text-anchor:end">weights in 8 bits</text>
+<rect x="250.0" y="112.0" width="211.8" height="22.0" rx="2" fill="#4edea3" fill-opacity="0.35" stroke="#4edea3" stroke-width="1"/>
+<text class="vl" x="467.8" y="127.0">71 GB</text>
+<text class="tx" x="240.0" y="163.0" style="text-anchor:end">weights in 4.5 bits</text>
+<rect x="250.0" y="148.0" width="119.1" height="22.0" rx="2" fill="#4edea3" fill-opacity="0.35" stroke="#4edea3" stroke-width="1"/>
+<text class="vl" x="375.1" y="163.0">40 GB</text>
+<text class="tx" x="240.0" y="199.0" style="text-anchor:end">weights in 2.5 bits</text>
+<rect x="250.0" y="184.0" width="66.3" height="22.0" rx="2" fill="#4edea3" fill-opacity="0.35" stroke="#4edea3" stroke-width="1"/>
+<text class="vl" x="322.3" y="199.0">22 GB</text>
+<text class="tx" x="240.0" y="235.0" style="text-anchor:end">KV cache for 128,000 tokens, 16 bits</text>
+<rect x="250.0" y="220.0" width="128.7" height="22.0" rx="2" fill="#8ab4f8" fill-opacity="0.35" stroke="#8ab4f8" stroke-width="1"/>
+<text class="vl" x="384.7" y="235.0">43 GB</text>
+<text class="tx" x="240.0" y="271.0" style="text-anchor:end">KV cache for 128,000 tokens, 8 bits</text>
+<rect x="250.0" y="256.0" width="64.5" height="22.0" rx="2" fill="#8ab4f8" fill-opacity="0.35" stroke="#8ab4f8" stroke-width="1"/>
+<text class="vl" x="320.5" y="271.0">22 GB</text>
+</svg>
