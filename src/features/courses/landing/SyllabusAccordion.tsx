@@ -1,6 +1,9 @@
 /*
  * COURSE-P1-03 / landing-refinements — Syllabus accordion.
  *
+ * PERF-12: the lesson rows don't prefetch. An open block would fetch every lesson's
+ * ~600 KB page segment, each read billed as Vercel ISR Read Units.
+ *
  * Server Component built on the native <details>/<summary> element (same pattern as
  * `Details` in src/lib/courses/mdx-components.tsx): it ships ZERO client JS and the full
  * syllabus is present in the server-rendered HTML even while collapsed — so crawlers, and
@@ -233,6 +236,7 @@ export default async function SyllabusAccordion({ course, build, locale }: Sylla
                   <li key={lesson.slug} style={{ borderTop: "1px solid var(--border)", fontSize: "0.9375rem" }}>
                     <Link
                       href={`/cursos/${course.slug}/${lesson.slug}`}
+                      prefetch={false}
                       className="syllabus-lesson"
                       style={{
                         display: "flex",

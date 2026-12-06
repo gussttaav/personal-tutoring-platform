@@ -3,6 +3,10 @@
 /*
  * COURSE-P4-02 — the sidebar's per-block lesson list.
  *
+ * PERF-12: the rows don't prefetch. Viewport prefetch fetched every visible lesson's
+ * ~600 KB page segment (several requests each) on every lesson view, and each one is
+ * billed as Vercel ISR Read Units: most of the Hobby allowance went there.
+ *
  * Split out of `LessonSidebar` (P1-04) because every visual decision here depends on
  * progress, which only exists client-side: the continuous left-border rail (green
  * through completed and current rows, dim for what is ahead), the reserved check slot
@@ -58,6 +62,7 @@ export default function SidebarLessonList({
           <li key={lesson.slug}>
             <Link
               href={`/cursos/${courseSlug}/${lesson.slug}`}
+              prefetch={false}
               data-lesson-slug={lesson.slug}
               data-lesson-done={tracking ? String(isDone) : undefined}
               aria-current={isCurrent ? "page" : undefined}

@@ -1804,3 +1804,31 @@ html:has(.post-archive-drawer) {
   margin-top: 0.2rem;
   accent-color: var(--green);
 }
+
+/* ── quantizer (BLOG-29) ─────────────────────────────────────────────────────────────
+   Reuses the latency budget's controls, readouts and axis classes above; only the chart's
+   own marks live here. */
+
+.post-content .qz-band { fill: var(--surface-lowest); }
+.post-content .qz-band--alt { fill: var(--surface-low); }
+
+.post-content .qz-level {
+  stroke: var(--warning);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.post-content .qz-err {
+  stroke: var(--error);
+  stroke-width: 1.5;
+}
+
+.post-content .qz-orig {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+}
+
+.post-content .qz-quant {
+  fill: var(--green);
+}

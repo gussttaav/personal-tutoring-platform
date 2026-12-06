@@ -3,6 +3,10 @@
 /*
  * COURSE-P9-02 — Inline search in the desktop sidebar.
  *
+ * PERF-12: result links don't prefetch. Every keystroke re-renders a list of lessons and
+ * sections, and viewport prefetch would fetch each lesson's ~600 KB page segment, billed
+ * as Vercel ISR Read Units.
+ *
  * A real field under the back-to-course link. While the trimmed query is non-empty the block
  * list (`children`, server-rendered by LessonSidebar) is HIDDEN and the results take its place
  * in the rail; the × (or Escape) brings the list back. Results are meant to coexist with the
@@ -218,6 +222,7 @@ export default function SidebarSearch({ currentSlug, children }: SidebarSearchPr
                     <Link
                       className="cs-grouphead cs-grouplink"
                       href={lessonHref(result.course, result.lesson.slug)}
+                      prefetch={false}
                       aria-current={isCurrent ? "page" : undefined}
                     >
                       <span className="cs-kicker">
@@ -240,6 +245,7 @@ export default function SidebarSearch({ currentSlug, children }: SidebarSearchPr
                             <Link
                               className="cs-option"
                               href={sectionHref(result.course, result.lesson.slug, match.headingId)}
+                              prefetch={false}
                             >
                               <span className="cs-option-body">
                                 <span className="cs-breadcrumb">

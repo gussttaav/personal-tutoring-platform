@@ -4,6 +4,9 @@
  * BLOG-13 — the blog index's list: area + topic filters, the featured newest post, the
  * card grid and the pager.
  *
+ * PERF-12: the cards don't prefetch. A page of the grid would fetch every listed post's
+ * page segments, billed as Vercel ISR Read Units.
+ *
  * The state lives in the URL (`/blog?area=bases-de-datos&topic=indices&page=2`, built
  * and parsed by `blog-filter.ts`), so a filtered view can be linked, reloaded and
  * walked with Back. Every post is already on the client — the page hands over the slim
@@ -359,7 +362,7 @@ function FeaturedCard({ entry, area }: { entry: IndexEntry; area: BlogArea }) {
   const t = useTranslations("blog");
   const day = useDay();
   return (
-    <Link href={`/blog/${entry.slug}`} className="blog-featured">
+    <Link href={`/blog/${entry.slug}`} prefetch={false} className="blog-featured">
       <CardMedia entry={entry} area={area} eager />
       <div className="blog-featured__body">
         <div className="blog-featured__eyebrow">
@@ -389,7 +392,7 @@ function IndexCard({ entry, area }: { entry: IndexEntry; area: BlogArea }) {
   const t = useTranslations("blog.card");
   const day = useDay();
   return (
-    <Link href={`/blog/${entry.slug}`} className="blog-card">
+    <Link href={`/blog/${entry.slug}`} prefetch={false} className="blog-card">
       <CardMedia entry={entry} area={area} />
       <div className="blog-card__body">
         <div className="blog-card__top">
