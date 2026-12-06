@@ -16,6 +16,10 @@
  * parses as UTC midnight — rendered in a negative-offset zone without `timeZone`
  * it would show the PREVIOUS day. The machine-readable value in `dateTime` stays
  * the raw frontmatter string.
+ *
+ * PERF-12: the card doesn't prefetch. The home lists several, and viewport prefetch
+ * fetched each post's page segments (several requests per post), billed as Vercel ISR
+ * Read Units.
  */
 
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -34,7 +38,7 @@ export default async function PostCard({ post, locale }: { post: Post; locale: s
   });
 
   return (
-    <Link href={`/blog/${post.slug}`} className="post-card">
+    <Link href={`/blog/${post.slug}`} prefetch={false} className="post-card">
       <div className="post-card__meta">
         <time dateTime={post.date}>{published}</time>
         <span className="post-card__dot" aria-hidden="true" />

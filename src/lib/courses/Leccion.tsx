@@ -18,6 +18,10 @@
  *
  * Reordering a lesson in the manifest reclassifies its references by itself.
  *
+ * PERF-12: the link doesn't prefetch. A lesson cites several others, and viewport
+ * prefetch fetched each one's ~400–600 KB page segments as the reader scrolled past,
+ * billed as Vercel ISR Read Units. `LessonNav`'s two cards keep their prefetch.
+ *
  * The hover card is SERVER-rendered — three registry fields in a `<span>` that CSS
  * shows on hover. No client component, no `use client`, nothing added to the lesson
  * bundle: the P1-04 bundle guard exists to keep the reading column free of JS, and a
@@ -198,7 +202,7 @@ export function makeLeccion(ctx: LeccionCtx) {
 
     return (
       <span className="lesson-ref-wrap" data-ahead={ahead || undefined}>
-        <Link href={href} className="lesson-ref">
+        <Link href={href} prefetch={false} className="lesson-ref">
           {label}
         </Link>
         {/* aria-hidden: the card repeats what the link already says, and reading five
