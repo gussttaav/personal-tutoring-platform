@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 296" width="740" height="296" role="img"
+ aria-label="Esquema de una tarea de SWE-bench. Entran el repositorio, en el commit anterior al arreglo, y la incidencia que alguien abrió en GitHub. El modelo escribe un parche. Después se ejecutan dos grupos de pruebas: las FAIL_TO_PASS, que fallaban antes del arreglo humano y tienen que pasar con el parche, y las PASS_TO_PASS, que ya pasaban, una mediana de 51 por tarea, y tienen que seguir pasando. La tarea cuenta como resuelta sólo si pasan todas. Debajo, lo que nadie miraba: el directorio .git del contenedor guardaba commits posteriores, el arreglo incluido, y un git log --oneline --all bastaba para sacar el parche del historial.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #3b3b3e; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.08); }
+  .bx.w { stroke: #e8a24c; fill: rgba(232,162,76,0.08); }
+  .bx.x { stroke: #ffb4ab; fill: rgba(255,180,171,0.08); }
+  .lb { font-size: 12px; font-weight: 600; }
+  .tx { font-size: 11px; }
+  .tx.d { fill: #86948a; }
+  .mo { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  .tk { font-size: 10.5px; fill: #86948a; }
+  .hd { font-size: 10px; fill: #86948a; letter-spacing: 0.1em; }
+  .big { font-size: 13px; font-weight: 600; }
+  .gr { stroke: #2a2a2c; stroke-width: 1; }
+  .ax { stroke: #86948a; stroke-width: 1; }
+  .cv { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .cv.d { stroke-dasharray: 5 4; }
+  .ar { stroke: #86948a; stroke-width: 1; fill: none; }
+</style>
+<rect class="bx " x="20.0" y="30.0" width="180.0" height="64.0" rx="4"/>
+<text class="lb" x="32.0" y="52.0">el repositorio</text>
+<text class="tx" x="32.0" y="70.0" style="fill:#86948a">en el commit anterior al</text>
+<text class="tx" x="32.0" y="85.0" style="fill:#86948a">arreglo</text>
+<rect class="bx " x="20.0" y="110.0" width="180.0" height="64.0" rx="4"/>
+<text class="lb" x="32.0" y="132.0">la incidencia</text>
+<text class="tx" x="32.0" y="150.0" style="fill:#86948a">el texto que abrió alguien</text>
+<text class="tx" x="32.0" y="165.0" style="fill:#86948a">en GitHub</text>
+<path class="ar" d="M200.0,62.0 L250.0,92.0 M243.1,91.0 L250.0,92.0 L245.9,86.3"/>
+<path class="ar" d="M200.0,142.0 L250.0,112.0 M245.9,117.7 L250.0,112.0 L243.1,113.0"/>
+<rect class="bx w" x="250.0" y="70.0" width="150.0" height="64.0" rx="4"/>
+<text class="lb" x="262.0" y="94.0">el modelo</text>
+<text class="tx" x="262.0" y="112.0" style="fill:#86948a">escribe un parche</text>
+<path class="ar" d="M400.0,102.0 L440.0,102.0 M433.6,104.7 L440.0,102.0 L433.6,99.3"/>
+<rect class="bx m" x="440.0" y="24.0" width="280.0" height="70.0" rx="4"/>
+<text class="mo" x="452.0" y="46.0" style="fill:#4edea3">FAIL_TO_PASS</text>
+<text class="tx" x="452.0" y="64.0">fallaban antes del arreglo humano;</text>
+<text class="tx" x="452.0" y="80.0">tienen que pasar con el parche</text>
+<rect class="bx m" x="440.0" y="110.0" width="280.0" height="70.0" rx="4"/>
+<text class="mo" x="452.0" y="132.0" style="fill:#4edea3">PASS_TO_PASS</text>
+<text class="tx" x="452.0" y="150.0">ya pasaban (una mediana de 51);</text>
+<text class="tx" x="452.0" y="166.0">tienen que seguir pasando</text>
+<text class="lb" x="580.0" y="202.0" style="text-anchor:middle">resuelta sólo si pasan todas</text>
+<rect class="bx x" x="20.0" y="226.0" width="380.0" height="54.0" rx="4"/>
+<text class="lb" x="32.0" y="247.0" style="fill:#ffb4ab">lo que nadie miraba: el .git del contenedor</text>
+<text class="tx" x="32.0" y="266.0">guardaba commits futuros, el arreglo incluido</text>
+<text class="mo" x="420.0" y="247.0" style="fill:#ffb4ab">git log --oneline --all</text>
+<text class="tx" x="420.0" y="266.0" style="fill:#86948a">y el parche sale del historial</text>
+</svg>

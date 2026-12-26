@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 296" width="740" height="296" role="img"
+ aria-label="Diagram of a SWE-bench task. In go the repository, at the commit before the fix, and the issue someone opened on GitHub. The model writes a patch. Then two groups of tests run: the FAIL_TO_PASS ones, which failed before the human fix and must pass with the patch, and the PASS_TO_PASS ones, which already passed, a median of 51 per task, and must keep passing. The task counts as resolved only if all of them pass. Below, what nobody was looking at: the container's .git directory held later commits, the fix included, and a git log --oneline --all was enough to pull the patch out of the history.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #3b3b3e; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.08); }
+  .bx.w { stroke: #e8a24c; fill: rgba(232,162,76,0.08); }
+  .bx.x { stroke: #ffb4ab; fill: rgba(255,180,171,0.08); }
+  .lb { font-size: 12px; font-weight: 600; }
+  .tx { font-size: 11px; }
+  .tx.d { fill: #86948a; }
+  .mo { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  .tk { font-size: 10.5px; fill: #86948a; }
+  .hd { font-size: 10px; fill: #86948a; letter-spacing: 0.1em; }
+  .big { font-size: 13px; font-weight: 600; }
+  .gr { stroke: #2a2a2c; stroke-width: 1; }
+  .ax { stroke: #86948a; stroke-width: 1; }
+  .cv { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .cv.d { stroke-dasharray: 5 4; }
+  .ar { stroke: #86948a; stroke-width: 1; fill: none; }
+</style>
+<rect class="bx " x="20.0" y="30.0" width="180.0" height="64.0" rx="4"/>
+<text class="lb" x="32.0" y="52.0">the repository</text>
+<text class="tx" x="32.0" y="70.0" style="fill:#86948a">at the commit before the</text>
+<text class="tx" x="32.0" y="85.0" style="fill:#86948a">fix</text>
+<rect class="bx " x="20.0" y="110.0" width="180.0" height="64.0" rx="4"/>
+<text class="lb" x="32.0" y="132.0">the issue</text>
+<text class="tx" x="32.0" y="150.0" style="fill:#86948a">the text someone opened</text>
+<text class="tx" x="32.0" y="165.0" style="fill:#86948a">on GitHub</text>
+<path class="ar" d="M200.0,62.0 L250.0,92.0 M243.1,91.0 L250.0,92.0 L245.9,86.3"/>
+<path class="ar" d="M200.0,142.0 L250.0,112.0 M245.9,117.7 L250.0,112.0 L243.1,113.0"/>
+<rect class="bx w" x="250.0" y="70.0" width="150.0" height="64.0" rx="4"/>
+<text class="lb" x="262.0" y="94.0">the model</text>
+<text class="tx" x="262.0" y="112.0" style="fill:#86948a">writes a patch</text>
+<path class="ar" d="M400.0,102.0 L440.0,102.0 M433.6,104.7 L440.0,102.0 L433.6,99.3"/>
+<rect class="bx m" x="440.0" y="24.0" width="280.0" height="70.0" rx="4"/>
+<text class="mo" x="452.0" y="46.0" style="fill:#4edea3">FAIL_TO_PASS</text>
+<text class="tx" x="452.0" y="64.0">failed before the human fix;</text>
+<text class="tx" x="452.0" y="80.0">must pass with the patch</text>
+<rect class="bx m" x="440.0" y="110.0" width="280.0" height="70.0" rx="4"/>
+<text class="mo" x="452.0" y="132.0" style="fill:#4edea3">PASS_TO_PASS</text>
+<text class="tx" x="452.0" y="150.0">already passed (a median of 51);</text>
+<text class="tx" x="452.0" y="166.0">must keep passing</text>
+<text class="lb" x="580.0" y="202.0" style="text-anchor:middle">resolved only if all of them pass</text>
+<rect class="bx x" x="20.0" y="226.0" width="380.0" height="54.0" rx="4"/>
+<text class="lb" x="32.0" y="247.0" style="fill:#ffb4ab">what nobody was looking at: the container's .git</text>
+<text class="tx" x="32.0" y="266.0">held future commits, the fix included</text>
+<text class="mo" x="420.0" y="247.0" style="fill:#ffb4ab">git log --oneline --all</text>
+<text class="tx" x="420.0" y="266.0" style="fill:#86948a">and the patch comes out of the history</text>
+</svg>
