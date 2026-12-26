@@ -3,7 +3,7 @@ slug: demostraciones-comprobadas-por-maquina
 title: "Machine-checked proofs: what they guarantee and what they don't"
 date: "2026-12-26"
 minutes: 24
-summary: "In July 2026, Lean, a program that checks proofs, accepted a false disproof of the Collatz conjecture. How a proof assistant works, why you only need to trust one small program, the three kinds of distrust the idea grew out of, what it's used for in mathematics and software, why AI has made it fashionable, and the four cracks through which an error can slip into something that has already been checked."
+summary: "In July 2026, Lean, a program that checks proofs, accepted a disproof of the Collatz conjecture that was false. How a proof assistant works, why you only have to trust one small program, the three kinds of distrust that gave rise to the idea, what it's used for in mathematics and software, why AI has made it fashionable, and the four cracks through which an error can slip into something that has already been checked."
 draft: false
 reading:
   - kind: blog
@@ -13,7 +13,7 @@ reading:
     venue: "Xena Project"
     lang: en
     url: "https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/"
-    note: "The four questions to ask of a Lean repository before you believe it, from the mathematician who reviewed the Fermat one. If you only open one link, make it this one."
+    note: "The four questions to ask of a Lean repository before you believe it, from the mathematician who vetted the Fermat proof. If you only open one link, make it this one."
   - kind: blog
     title: "What mathematicians should know about the Lean Theorem Prover: questions of reliability and AI"
     authors: "Thomas Hales"
@@ -21,7 +21,7 @@ reading:
     venue: "What's new (Terence Tao's blog)"
     lang: en
     url: "https://terrytao.wordpress.com/2026/10/09/what-mathematicians-should-know-about-the-lean-theorem-proverquestions-of-reliability-and-ai/"
-    note: "The author of the Kepler proof goes over the bugs of summer 2026 and what is still unknown about Lean's theory. The postscript on back doors is the most unsettling part."
+    note: "The author of the Kepler proof goes through the bugs of summer 2026 and what we still don't know about Lean's theory. The postscript on back doors is the most unsettling part."
   - kind: blog
     title: "Postmortem for Kernel Soundness Bug #14576"
     authors: "Leonardo de Moura"
@@ -29,7 +29,7 @@ reading:
     venue: "leodemoura.github.io"
     lang: en
     url: "https://leodemoura.github.io/blog/2026-8-1-postmortem-for-kernel-soundness-bug-14576/"
-    note: "The Collatz case as told by Lean's creator: what was broken, why a second checker missed it too, and what changed afterwards."
+    note: "The Collatz episode as told by Lean's creator: what was broken, why a second checker missed it too, and what changed afterwards."
   - kind: paper
     title: "History of Interactive Theorem Proving"
     authors: "John Harrison, Josef Urban and Freek Wiedijk"
@@ -37,7 +37,7 @@ reading:
     venue: "Handbook of the History of Logic, vol. 9"
     lang: en
     url: "https://www.cl.cam.ac.uk/~jrh13/papers/joerg.pdf"
-    note: "The full story up to 2014, from Automath to Flyspeck, by three people who were part of it. The sections on LCF and on reliability explain where the idea of a kernel comes from."
+    note: "The whole story up to 2014, from Automath to Flyspeck, told by three people who took part in it. The sections on LCF and reliability explain where the idea of a kernel comes from."
   - kind: paper
     title: "A formal proof of the Kepler conjecture"
     authors: "Thomas Hales and 21 co-authors"
@@ -45,7 +45,7 @@ reading:
     venue: "Forum of Mathematics, Pi"
     lang: en
     url: "https://arxiv.org/abs/1501.02155"
-    note: "How to check a proof that twelve referees couldn't certify. You can read the introduction without knowing anything about proof assistants."
+    note: "How to check a proof that twelve referees couldn't certify. You can follow the introduction without knowing anything about proof assistants."
   - kind: paper
     title: "How We Built Cedar: A Verification-Guided Approach"
     authors: "Craig Disselkoen and others"
@@ -53,7 +53,7 @@ reading:
     venue: "FSE 2024"
     lang: en
     url: "https://arxiv.org/abs/2407.01688"
-    note: "The best-documented industrial example: what is proved, what is only tested, and which bugs each method found."
+    note: "The best-told industrial example: what gets proved, what only gets tested, and which bugs each method caught."
   - kind: paper
     title: "Navier-Stokes lost in translation"
     authors: "Alexander Bastounis, Fabian Circelli and Anders C. Hansen"
@@ -61,14 +61,14 @@ reading:
     venue: "arXiv"
     lang: en
     url: "https://arxiv.org/abs/2610.08144"
-    note: "Why a theorem that is correct in Lean doesn't make the accompanying paper correct, with the two versions compared line by line."
+    note: "Why a theorem that's correct in Lean doesn't make the accompanying paper correct, with the two versions compared line by line."
   - kind: interactivo
     title: "Natural Number Game"
     authors: "Kevin Buzzard, Jon Eugster and others"
     venue: "Lean Game Server"
     lang: en
     url: "https://adam.math.hhu.de/#/g/leanprover-community/nng4"
-    note: "Prove from scratch that 2 + 2 = 4, and everything that follows, in the browser with nothing to install. The best way to understand what a tactic is."
+    note: "Prove from scratch that 2 + 2 = 4, and everything that follows, in your browser with nothing to install. The best way to get a feel for what a tactic is."
 areas: ["matematicas", "programacion"]
 cover: "/blog/demostraciones-comprobadas-por-maquina/portada.en.svg"
 tags: ["verificacion", "lenguajes", "llm"]
@@ -87,59 +87,59 @@ aiImages: true
   The alt of each <img> is the English aria-label written by
   scripts/figures/demostraciones-comprobadas-por-maquina/make_svgs.py: change one, change the other.
 */}
-
 On 25 July 2026, a disproof of the Collatz conjecture, one of the most famous open problems in
-mathematics, appeared online. It didn't come as a PDF but as a repository of code written in
-[Lean](https://lean-lang.org/), a program that checks proofs step by step and won't take "it's
-obvious that" for an answer. Lean went through the whole thing and accepted it. So did a second
-checker, written by someone else in another language.
+mathematics, turned up online. It didn't take the form of a PDF. It was a repository of code written in
+[Lean](https://lean-lang.org/), a program that checks proofs step by step and won't let you get away
+with "it's obvious that". Lean went through the whole thing and accepted it. So did a second checker,
+written by a different person in a different language.
 
-The disproof was false. Nobody had found a counterexample to Collatz. What had been found was a bug
-in Lean that let you prove anything at all, and an artificial intelligence had helped to exploit it.
+The disproof was bogus. Nobody had found a counterexample to Collatz. What someone had found was a bug
+in Lean that let you prove absolutely anything, and an artificial intelligence had helped to exploit it.
 
 Six weeks later, Anthropic announced that one of its models had written a complete proof of Fermat's
-Last Theorem in Lean. Four days after that, OpenAI presented a solution to one version of the
-Navier-Stokes problem, again with Lean code attached. The guarantee they offered was the very one the
+Last Theorem in Lean. Four days after that, OpenAI unveiled a solution to one version of the
+Navier-Stokes problem, again with Lean code attached. Both came with the very same guarantee the
 Collatz disproof had enjoyed: *it's been checked in Lean*.
 
-So what does that phrase mean? This article tries to answer the question. It starts with how such a
-program works and what you have to trust in order to believe it. Then it looks at where the idea comes
-from, what it's used for and why artificial intelligence (AI) has made it fashionable. It ends with
-the ways an error can slip into something that has been checked, which is also the explanation of
-what happened with Collatz.
+So what does that phrase actually mean? That's the question this article sets out to answer. It begins
+with how a program like this works and what you have to trust in order to believe it. Then it looks at
+where the idea came from, what it's used for and why artificial intelligence (AI) has made it
+fashionable. It ends with the ways an error can slip into something that has been checked, which also
+explains what happened with Collatz.
 
 ## Checking is not proving
 
-There are two sides to a proof, and they're hard in very different ways. Finding one takes ideas, and
-can take centuries. Checking one is mechanical, provided every detail is written down: each step
-either follows from the previous ones by a known rule or it doesn't. That second job can be done by a
-computer.
+A proof involves two jobs, and they're difficult in very different ways. Finding one takes ideas, and
+can take centuries. Checking one is mechanical, as long as every detail is written down: each step
+either follows from the ones before by a known rule or it doesn't. That second job is something a
+computer can do.
 
-The catch is the proviso. The proofs mathematicians publish don't contain every detail, nor should
-they: they're written to convince another person. Before a machine can review them, they have to be
-**formalised**, that is, rewritten in a precise language that leaves no step implicit.
+The catch lies in that "as long as". The proofs mathematicians publish don't include every detail, nor
+should they, because they're written to convince another human being. Before a machine can check them,
+they have to be **formalised**: rewritten in a precise language that leaves no step implicit.
 
-The programs that deal with proofs of this kind are often confused with one another. It helps to
-separate them by what they ask of the person using them:
+Programs that work with proofs of this kind are often mistaken for one another. It helps to tell them
+apart by what they ask of the user:
 
 - A **solver** such as [Z3](https://github.com/Z3Prover/z3), from Microsoft, takes a formula and
-  finds the answer on its own. It's convenient when it works, but it only understands certain kinds of
-  formula, and sometimes it answers that it doesn't know.
-- A **program verifier** such as [Dafny](https://dafny.org/) takes a program along with what it's
-  supposed to do, and uses a solver to check that it does it. If it gets stuck, the programmer adds
-  hints.
-- A **proof assistant** such as Lean takes a statement and a proof, and checks that the second
-  establishes the first. It can handle almost any mathematics, as long as someone supplies the proof.
+  finds the answer on its own. That's handy when it works, but it only understands certain kinds of
+  formula, and sometimes its answer is that it doesn't know.
+- A **program verifier** such as [Dafny](https://dafny.org/) takes a program, together with a
+  description of what it's supposed to do, and uses a solver to check that it does it. If it gets
+  stuck, the programmer gives it hints.
+- A **proof assistant** such as Lean takes a statement and a proof, and checks that the proof really
+  does establish the statement. It can handle almost any mathematics, provided someone else supplies
+  the proof.
 
-The boundaries are blurred, since Lean has search procedures of its own. But the distinction matters
-if you want to make sense of the term "automated verification". What's automated is the checking.
-Finding the proof was, until very recently, a job for people, and that is exactly the division of
-labour AI is changing.
+The lines are blurry, since Lean has search procedures of its own. Still, the distinction matters if
+you want to make sense of the term "automated verification". What's automated is the checking. Until
+very recently, finding the proof was a job for people, and that is precisely the division of labour
+that AI is changing.
 
 ## A proof is a program
 
-A small example teaches more than a definition. Add up the first few odd numbers and you get squares:
-1, then 1 + 3 = 4, then 1 + 3 + 5 = 9. Does it always happen? In Lean, the first thing to do is define
+A small example is worth more than a definition. Add up the first few odd numbers and you get squares:
+1, then 1 + 3 = 4, then 1 + 3 + 5 = 9. Does that always happen? In Lean, the first step is to define
 the sum, and the definition is an ordinary program:
 
 ```lean
@@ -148,9 +148,9 @@ def sumOdds : Nat → Nat
   | n + 1 => sumOdds n + (2 * n + 1)
 ```
 
-`Nat` is the type of the natural numbers, which in Lean start at 0. The sum of no odd numbers is 0,
-and the sum for `n + 1` is the sum for `n` plus the next odd number. You can run it: the first six
-values are 0, 1, 4, 9, 16 and 25. That's six cases. The theorem covers them all:
+`Nat` is the type of natural numbers, which in Lean start at 0. The sum of no odd numbers is 0, and
+the sum for `n + 1` is the sum for `n` plus the next odd number. You can run it: the first six values
+are 0, 1, 4, 9, 16 and 25. But that's only six cases. The theorem covers all of them:
 
 ```lean
 theorem sum_odds (n : Nat) : sumOdds n = n * n := by
@@ -160,13 +160,13 @@ theorem sum_odds (n : Nat) : sumOdds n = n * n := by
     rw [sumOdds, ih]
 ```
 
-The part between `theorem` and `:=` is the **statement**. What follows is the proof, by induction: you
-check the case 0, and then that if the equality holds for `n`, it also holds for `n + 1`. The commands
-`induction`, `rfl` and `rw` are called **tactics**, and each one turns what's left to prove into
-something simpler. `rfl` closes an equality whose two sides compute to the same thing. `rw` rewrites:
-here, first using the definition of the sum and then using `ih`, the induction hypothesis.
+Everything between `theorem` and `:=` is the **statement**. What follows is the proof, by induction:
+you check the case 0, and then you check that if the equality holds for `n`, it holds for `n + 1` too.
+The commands `induction`, `rfl` and `rw` are called **tactics**, and each one turns what's left to
+prove into something simpler. `rfl` closes an equality whose two sides compute to the same thing. `rw`
+rewrites: here, first using the definition of the sum, then using `ih`, the induction hypothesis.
 
-Something is missing from this proof, and Lean says so:
+This proof has something missing, and Lean tells you so:
 
 ```text
 error: unsolved goals
@@ -176,21 +176,23 @@ ih : sumOdds n = n * n
 ⊢ n * n + (2 * n + 1) = (n + 1) * (n + 1)
 ```
 
-This is the screen that anyone working in Lean spends most time looking at. Above the `⊢` symbol is
-what you know; to its right, what's left to prove. And what's left is school algebra: someone has to
-expand a square. The tactic `grind`, which searches for this kind of argument by itself, can do it.
-Add one more line, `grind`, at the end of the last case, and Lean accepts the theorem.
+Anyone who works in Lean spends more time looking at this screen than at any other. Above the `⊢`
+symbol is what you know; to the right of it, what you still have to prove. And what's left is school
+algebra: someone has to expand a square. The `grind` tactic, which searches for this sort of argument
+by itself, is up to the job. Add one more line, `grind`, at the end of the last case, and Lean accepts
+the theorem.
 
-And if the statement were false? Change `n * n` to `n * n + n`, and the same proof ends with a
-different message: `` `grind` has failed ``. Lean doesn't say the theorem is false. It says that this
-doesn't prove it, which is all it knows. Both programs are available, as
+And what if the statement were false? Change `n * n` to `n * n + n`, and the same proof ends with a
+different message: `` `grind` has failed ``. Lean isn't saying the theorem is false. It's saying that
+this doesn't prove it, which is as much as it knows. Both programs are available, as
 [impares.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/impares.lean) and
-[impares_incompleto.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/impares_incompleto.lean), and you can
-paste them into the [Lean web editor](https://live.lean-lang.org/) without installing anything.
+[impares_incompleto.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/impares_incompleto.lean),
+and you can paste them into the [Lean web editor](https://live.lean-lang.org/) without installing
+anything.
 
 ### What's underneath the tactics
 
-Tactics are a convenience. What they build underneath is something else, and it's easier to see in a
+Tactics are a convenience. What they build underneath is something else, which is easier to see with a
 theorem from logic: if `p` and `q` hold, then `q` and `p` hold.
 
 ```lean
@@ -198,20 +200,20 @@ theorem swap (p q : Prop) : p ∧ q → q ∧ p :=
   fun ⟨hp, hq⟩ => ⟨hq, hp⟩
 ```
 
-There are no tactics here. The proof is a function: it takes a pair made up of a proof of `p` and a
-proof of `q`, and returns the pair the other way round. That's all it takes to convince anyone that
-"`p` and `q`" implies "`q` and `p`", and it's also a program you could write in any language with
-functions and pairs.
+No tactics this time. The proof is a function: it takes a pair, consisting of a proof of `p` and a
+proof of `q`, and hands back the same pair the other way round. That's all it takes to convince anyone
+that "`p` and `q`" implies "`q` and `p`", and it's also a program you could write in any language that
+has functions and pairs.
 
 This is no coincidence. It's the idea Lean is built on, known as the
-[Curry-Howard correspondence](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence), and
-it says that **a statement is a type, and a proof is a value of that type**. Just as `7` is a value of
-type `Nat`, the function above is a value of type `p ∧ q → q ∧ p`. Proving a theorem means writing a
-program with the right type, and checking the proof means checking types, which is something compilers
-do every day.
+[Curry-Howard correspondence](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence),
+which says that **a statement is a type, and a proof is a value of that type**. Just as `7` is a value
+of type `Nat`, the function above is a value of type `p ∧ q → q ∧ p`. Proving a theorem means writing a
+program of the right type, and checking the proof means type-checking it, something compilers do all
+day long.
 
-That's why the errors in a proof look so much like the errors in a program. If the function forgets to
-swap the pair and returns `⟨hp, hq⟩`, Lean answers as any compiler would:
+That's why mistakes in a proof look so much like mistakes in a program. If the function forgets to
+swap the pair and returns `⟨hp, hq⟩`, Lean replies as any compiler would:
 
 ```text
 error: Application type mismatch: The argument
@@ -222,21 +224,21 @@ but is expected to have type
   q
 ```
 
-The proof about odd numbers is a value of this kind too, except that we didn't write it. The tactics
-generated it, and the command `#print sum_odds` makes Lean show it: a few dense lines that nobody would
-want to write by hand. It's called a **proof term**, and it's the thing that actually gets checked.
+The proof about odd numbers is a value of this kind too; we just didn't write it ourselves. The tactics
+generated it, and the command `#print sum_odds` makes Lean show it to you: a few dense lines that
+nobody would want to write by hand. It's called a **proof term**, and it's what actually gets checked.
 
 ## Who you have to trust
 
 Lean is an enormous program. It has a compiler, an editor, hundreds of tactics and search procedures
-such as `grind`, which are fiendishly complicated inside and almost certainly have bugs. If believing a
-theorem meant trusting all of that, we wouldn't have gained much.
+such as `grind`, which are fiendishly complicated on the inside and almost certainly contain bugs. If
+believing a theorem meant trusting all of that, we wouldn't be much better off.
 
-The solution is to trust almost none of it. Tactics can do whatever they like, but when they finish
+The solution is to trust almost none of it. Tactics can do whatever they like, but when they're done
 they have to hand over a complete proof term, and that term is reviewed by a separate component, the
 **kernel**. The kernel doesn't search and doesn't guess. It takes a term and a statement, applies the
 rules of logic and answers yes or no. If `grind` gets something wrong, it hands over a term that
-doesn't fit and the kernel rejects it. You end up with an annoying error, never with a false theorem.
+doesn't fit, and the kernel rejects it. You're left with an annoying error, never with a false theorem.
 
 <figure>
   <img
@@ -246,95 +248,99 @@ doesn't fit and the kernel rejects it. You end up with an annoying error, never 
     height="226"
   />
   <figcaption>
-    Everything on the left can fail without anything false being accepted. The only thing you have to
-    trust is the box on the right.
+    Everything on the left can fail without anything false getting accepted. The box on the right is the
+    only thing you have to trust.
   </figcaption>
 </figure>
 
-A system organised this way is said to meet the **de Bruijn criterion**, after the Dutch mathematician
-Nicolaas de Bruijn: its proofs can be checked by a small program, independent of whatever found them.
-Lean's kernel is a few thousand lines of C++. That isn't tiny, but it can be read, it can be rewritten
-in another language as a cross-check, and it's a minute fraction of the whole system.
+A system built this way is said to satisfy the **de Bruijn criterion**, named after the Dutch
+mathematician Nicolaas de Bruijn: its proofs can be checked by a small program that is independent of
+whatever found them. Lean's kernel is a few thousand lines of C++. That isn't tiny, but you can read
+it, you can rewrite it in another language as a cross-check, and it's a minute fraction of the whole
+system.
 
-The consequence is the most important one in this article: **it doesn't matter who wrote the proof**. It
-could be a professor with thirty years' experience, a buggy tactic or a language model that makes up
-half of what it says. The kernel doesn't ask about the author. Hold on to this idea, because it
-explains almost everything that has happened in the last few years.
+What follows from this is the most important point in the article: **it doesn't matter who wrote the
+proof**. It could be a professor with thirty years' experience, a buggy tactic or a language model that
+makes up half of what it says. The kernel doesn't ask who the author is. Hang on to this idea, because
+it explains almost everything that has happened in the last few years.
 
-One question remains: proved, but starting from what? Every proof rests on **axioms**, claims accepted
-without proof. Lean lets you see which ones:
+One question remains: proved, but starting from what? Every proof rests on **axioms**, claims that are
+accepted without proof. Lean lets you see which ones:
 
 ```lean
 #print axioms sum_odds
 -- 'sum_odds' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-Those three are Lean's usual ones. They say that equivalent propositions are equal, that you can pick an
-element from any non-empty set, and that related elements of a set can be identified with each other.
-Almost everything proved in Lean rests on them, and they show up even in a theorem as modest as this one
-because `grind` uses them. We'll see later what it means when another name appears on that list.
+Those are Lean's three usual axioms. They say that equivalent propositions are equal, that you can pick
+an element from any non-empty set, and that elements of a set that are related to one another can be
+treated as identical. Almost everything proved in Lean rests on them, and they turn up even in a
+theorem as modest as this one because `grind` uses them. We'll see later what it means when some other
+name appears on the list.
 
 ## Where the idea comes from
 
 You could tell the history of these programs as a list of systems. It makes more sense as a series of
-losses of trust: each time people stopped believing in one way of checking, proof assistants gained a
-reason to exist.
+crises of confidence: every time people stopped trusting one way of checking things, proof assistants
+gained a new reason to exist.
 
-The origin predates all of them. In 1967, in Eindhoven, de Bruijn began to design
-[Automath](https://en.wikipedia.org/wiki/Automath), a language for writing mathematics out in full so
-that a computer could review it. In 1972, at Stanford, Robin Milner built
+The story starts before any of those crises. In 1967, in Eindhoven, de Bruijn began designing
+[Automath](https://en.wikipedia.org/wiki/Automath), a language for writing out mathematics in full so
+that a computer could check it. In 1972, at Stanford, Robin Milner built
 [LCF](https://en.wikipedia.org/wiki/Logic_for_Computable_Functions) (Logic for Computable Functions, a
-logic for reasoning about programs), and when he rebuilt it in Edinburgh he had the idea that almost
-all its descendants use: make "theorem" a data type whose values can only be created by a handful of
-trusted functions, the rules of logic. To program on top of it he invented ML, the ancestor of OCaml and
-of many other functional languages. Around 1973, work began in Poland on
+logic for reasoning about programs). When he rebuilt it in Edinburgh, he had the idea that almost all
+its descendants use: make "theorem" a data type whose values can only be created by a handful of
+trusted functions, namely the rules of logic. To program on top of it he invented ML, the ancestor of
+OCaml and many other functional languages. Around 1973, work began in Poland on
 [Mizar](https://en.wikipedia.org/wiki/Mizar_system), which was aimed at mathematicians.
 
 ### Not trusting computers
 
 In June 1976, Kenneth Appel and Wolfgang Haken announced that four colours are enough to colour any map
 so that no two neighbouring countries share one. The problem had been open since 1852. Their proof
-reduced every possible map to 1,834 configurations and went through them one by one on a computer, using
-over a thousand hours of machine time. Nobody could repeat that by hand, and many mathematicians weren't
-sure whether to call it a proof: you had to trust a program written specially for the occasion.
+boiled every possible map down to 1,834 configurations and went through them one by one on a computer,
+which took over a thousand hours of machine time. Nobody could repeat that by hand, and many
+mathematicians weren't sure it counted as a proof: you had to trust a program written specially for the
+occasion.
 
-The answer came in 2005, and it wasn't to do away with the computer. Georges Gonthier, at Microsoft
-Research, formalised the entire proof in [Coq](https://rocq-prover.org/), an assistant that has been
-developed in France since 1984 and was renamed Rocq in 2025. There was still a huge computation, but
-the program that carried it out had been proved correct, and the only thing left to trust was Coq's
-kernel, which works for any theorem and which many people had examined.
+The answer came in 2005, and it didn't involve getting rid of the computer. Georges Gonthier, at
+Microsoft Research, formalised the entire proof in [Coq](https://rocq-prover.org/), an assistant
+developed in France since 1984 and renamed Rocq in 2025. There was still an enormous computation, but
+the program carrying it out had itself been proved correct. The only thing left to trust was Coq's
+kernel, which serves for any theorem and had been examined by many people.
 
 ### Not trusting hardware
 
 In 1994, Thomas Nicely, a mathematics professor in Virginia, discovered that the Pentium processor got
 some divisions wrong. The fault lay in a table in the division circuit and showed up so rarely that
-Intel's tests had missed it. Replacing the chips led the company to take a charge of 475 million
-dollars. Intel then began to verify parts of its processors formally. It was the economic argument that
-had been missing: some bugs escape any set of tests, and cost more than a proof would.
+Intel's tests had missed it. Replacing the chips forced the company to take a charge of 475 million
+dollars. Intel then began formally verifying parts of its processors. This was the economic argument
+that had been missing: some bugs slip past any set of tests, and they cost more than a proof would.
 
 ### Not trusting referees
 
 In 1998, Thomas Hales announced a proof of the Kepler conjecture: the densest way to stack equal spheres
 is the way greengrocers stack oranges. It ran to hundreds of pages, plus a great deal of computer
-calculation. The *Annals of Mathematics* put twelve referees on it. In 2003, after years of work, they
-reported that they were 99% certain, but couldn't certify all the calculations. It was published in 2005.
+calculation. The *Annals of Mathematics* assigned twelve referees to it. In 2003, after years of work,
+they reported that they were 99% certain, but couldn't certify all the calculations. The proof was
+published in 2005.
 
-Hales wasn't willing to live with the other 1%. In 2003 he launched
+Hales wasn't prepared to live with the remaining 1%. In 2003 he launched
 [Flyspeck](https://arxiv.org/abs/1501.02155), a project to formalise the proof in two assistants,
 [HOL Light](https://hol-light.github.io/) and [Isabelle](https://isabelle.in.tum.de/), both from the LCF
-family. It was finished on 10 August 2014. By Hales's own estimate it took about twenty person-years,
-spread over a team of more than twenty people, and some 500,000 lines. Remember those two numbers.
+family. It was completed on 10 August 2014. By Hales's own estimate, it took about twenty person-years,
+spread across a team of more than twenty people, and some 500,000 lines. Remember those two figures.
 
 ### Lean
 
-Lean belongs to the next generation. Leonardo de Moura started it in 2013 at Microsoft Research, where he
-had earlier created Z3 with Nikolaj Bjørner, and its logical foundations are very close to Coq's. Two
-decisions explain why it's now the most popular assistant among mathematicians. One is technical: since
-version 4, released in 2023, Lean has also been a full programming language, and most of Lean is written
-in Lean, so anyone can extend it. The other is
-[mathlib](https://github.com/leanprover-community/mathlib4), a shared library begun in 2017 in which each
-new theorem can build on the earlier ones. It now has almost 300,000 theorems and two and a half million
-lines, from more than seven hundred contributors.
+Lean belongs to the next generation. Leonardo de Moura started it in 2013 at Microsoft Research, where
+he had previously created Z3 with Nikolaj Bjørner, and its logical foundations are very close to Coq's.
+Two decisions explain why it's now the most popular assistant among mathematicians. One is technical:
+since version 4, released in 2023, Lean has also been a full programming language, and most of Lean is
+written in Lean itself, so anyone can extend it. The other is
+[mathlib](https://github.com/leanprover-community/mathlib4), a shared library started in 2017, in which
+each new theorem can build on those that came before. It now has almost 300,000 theorems and two and a
+half million lines, from more than seven hundred contributors.
 
 <figure>
   <img
@@ -344,42 +350,43 @@ lines, from more than seven hundred contributors.
     height="264"
   />
   <figcaption>
-    From proof to check took 29 years for the four colours and 16 for Kepler.
+    The gap between proof and check was 29 years for the four colour theorem and 16 for Kepler.
   </figcaption>
 </figure>
 
-## What it's used for
+## What it's good for
 
 ### Mathematics among strangers
 
-The obvious use for these programs is making sure that a difficult theorem is true. For many
-mathematicians, though, the attraction lies elsewhere: if the kernel checks every contribution, you can
-work with people you know nothing about. In an ordinary collaboration you have to trust each co-author or
-review their part. In Lean, you don't.
+The obvious use for these programs is making sure that a difficult theorem really is true. For many
+mathematicians, though, the appeal lies elsewhere: if the kernel checks every contribution, you can
+work with people you know nothing about. In an ordinary collaboration, you either trust your co-authors
+or check their work. In Lean, you don't have to do either.
 
 The clearest example is the [Equational Theories Project](https://arxiv.org/abs/2512.07087), proposed by
 Terence Tao in 2024. It took the 4,694 simplest algebraic laws you can write with a single operation,
-such as commutativity, and asked which ones imply which others. That makes 22,028,942 questions. Amateurs,
-professionals and search programs answered them all between them, and each answer went into the result
-only once Lean had accepted it.
+commutativity among them, and asked which ones imply which. That comes to 22,028,942 questions. Between
+them, amateurs, professionals and search programs answered every last one, and each answer made it into
+the results only once Lean had accepted it.
 
 ### Software: the model and the code
 
-A program is a mathematical object too, so you can prove things about it. There are notable examples
-built with other assistants, such as the C compiler [CompCert](https://compcert.org/), in Coq, or the
-operating system kernel [seL4](https://sel4.systems/), in Isabelle. In Lean, the best-documented
-industrial case is [Cedar](https://arxiv.org/abs/2407.01688), and it's worth a close look because it
+A program is a mathematical object too, so you can prove things about it. There are some notable
+examples built with other assistants, such as the C compiler [CompCert](https://compcert.org/), in Coq,
+and the operating system kernel [seL4](https://sel4.systems/), in Isabelle. In Lean, the best-documented
+industrial case is [Cedar](https://arxiv.org/abs/2407.01688), and it deserves a close look because it
 shows what gets proved and what doesn't.
 
 Cedar is a language from Amazon Web Services (AWS, Amazon's cloud division) for writing permissions: who
-can see or change what. A bug there lets in someone who should be kept out. The team first wrote a
-**model**, a short, clear version of Cedar with no optimisations. They originally did it in Dafny and
-later moved it to Lean. They've proved properties of that model, for instance that a rule that forbids
-always beats a rule that permits, whatever the other rules say.
+can see or change what. A bug there lets in someone who should be kept out. The team began by writing a
+**model**, a short, clear version of Cedar with no optimisations. They originally wrote it in Dafny and
+later moved it to Lean. They have proved properties of that model, for instance that a rule forbidding
+something always beats a rule permitting it, whatever the other rules say.
 
-But the model isn't what runs. The product is written in Rust and is almost ten times as long. How does
-anyone know it does the same thing? It hasn't been proved. It's checked with **differential testing**,
-which generates millions of random requests, feeds them to both versions and compares the answers.
+But the model isn't what runs. The actual product is written in Rust and is almost ten times as long. So
+how does anyone know it does the same thing? It hasn't been proved. Instead, it's checked by
+**differential testing**, which generates millions of random requests, feeds them to both versions and
+compares the answers.
 
 <figure>
   <img
@@ -389,86 +396,90 @@ which generates millions of random requests, feeds them to both versions and com
     height="136"
   />
   <figcaption>
-    What Lean guarantees goes as far as the model. The last stretch, to the code that runs, rests on
-    tests.
+    Lean's guarantee stops at the model. The last stretch, to the code that actually runs, rests on
+    testing.
   </figcaption>
 </figure>
 
-That's what "Cedar is verified in Lean" means. I don't say it as a criticism: the authors explain it
-clearly, and the method works. While attempting the proofs they found four bugs, one of them a case in
-which the validator never finished and which random testing had missed. The tests found another 21: one in a
-third-party library that misread IP addresses, and several in the parser, the part that reads the text of
-the rules and that the model doesn't include at all. Each method sees what the other can't.
+That's what "Cedar is verified in Lean" means. I don't mean it as a criticism: the authors explain it
+clearly, and the method works. While attempting the proofs, they found four bugs, including a case in
+which the validator never terminated, which random testing had missed. Testing, for its part, found
+another 21, among them one in a third-party library that misread IP addresses and several in the parser,
+the component that reads the text of the rules and that the model doesn't include at all. Each method
+sees what the other can't.
 
-The gap between model and code can be narrowed. [Aeneas](https://github.com/AeneasVerif/aeneas) is a tool
-that translates Rust code into a model for assistants such as Lean, so that what you prove is about the
-real program and not one written separately. Microsoft is using it as it rewrites parts of
+The gap between model and code can be narrowed. [Aeneas](https://github.com/AeneasVerif/aeneas) is a
+tool that translates Rust code into a model for assistants such as Lean, so that what you prove is about
+the real program rather than one written separately. Microsoft is using it as it rewrites parts of
 [SymCrypt](https://www.microsoft.com/en-us/research/blog/rewriting-symcrypt-in-rust-to-modernize-microsofts-cryptographic-library/),
 Windows' cryptographic library, in Rust. Even then, you have to trust the translator, the Rust compiler
-and the processor. The gain isn't that trust disappears, but that you choose where to put it.
+and the processor. What you gain isn't an end to trust, but the chance to choose where you put it.
 
 ## Why now
 
-For all these advantages, proof assistants spent decades as a minority pursuit. The reason was cost.
-Formalising a proof took far more work than writing it, and the result usually confirmed what everyone
-already believed. Language models have changed that calculation in both directions.
+For all these advantages, proof assistants remained a niche pursuit for decades. The reason was cost.
+Formalising a proof took far more work than writing it, and the result usually just confirmed what
+everyone already believed. Language models have changed that equation in both directions.
 
 ### AI needs a checker
 
-A language model writes convincing proofs with the same ease whether they're right or wrong, and finding
-the mistake on page 40 takes a specialist hours. It's the worst possible collaborator in a system based on
-trust. And it's a perfect match for a kernel, which needs none: the model proposes, Lean rejects, the model
-reads the error and tries again. It doesn't matter how many times it fails, only that it gets there once.
+A language model writes convincing proofs with equal ease whether they're right or wrong, and finding
+the mistake on page 40 takes a specialist hours. In a system built on trust, it's the worst collaborator
+imaginable. But it's a perfect match for a kernel, which doesn't need to trust anyone: the model
+proposes, Lean rejects, the model reads the error and tries again. It doesn't matter how many times it
+fails, as long as it succeeds once.
 
-The same cycle works for training. A checker that answers yes or no with nobody in the loop is an endless
-supply of marked exercises, and it has been used to train systems that solve olympiad problems. That coin
-has two sides, what a checker makes possible and how a model learns to fool one, and I cover them in
-[another article](/blog/verificadores).
+The same loop works for training. A checker that answers yes or no with no human involved is an endless
+supply of marked exercises, and it has been used to train systems that solve olympiad problems. That
+coin has two sides, what a checker makes possible and how a model learns to fool one, and I cover both
+in [another article](/blog/verificadores).
 
-### The checker needs AI
+### And the checker needs AI
 
-The other direction is the one that has filled the headlines. If the bottleneck was the work of translating
-mathematics into Lean, a model that translates removes it. This is known as **autoformalisation**.
+It's the other direction that has been making headlines. If the bottleneck was the labour of translating
+mathematics into Lean, a model that can translate removes it. This is known as **autoformalisation**.
 
 On 4 September 2026, Anthropic announced a complete Lean proof of
 [Fermat's Last Theorem](https://www.anthropic.com/research/formalizing-fermats-last-theorem), which says
 that $a^n + b^n = c^n$ has no solutions in positive integers when $n$ is greater than 2. Dozens of agents
-wrote it in 11 days, starting from Andrew Wiles's proof and from earlier work by several human projects. It
-runs to 13 million lines, five times the size of mathlib. Compare that with the two numbers for Kepler:
-twenty person-years and half a million lines.
+wrote it in 11 days, working from Andrew Wiles's proof and from earlier work by several human-led
+projects. It runs to 13 million lines, five times the size of mathlib. Compare that with the two figures
+for Kepler: twenty person-years and half a million lines.
 
-Kevin Buzzard, a mathematician at Imperial College London, leads a five-year project with the same goal. He
-compiled Anthropic's code, checked it and
-[wrote](https://xenaproject.wordpress.com/2026/09/04/flt-anthropic-has-beaten-me-to-it/) that it holds up. He
-also wrote that, mathematically, it tells us next to nothing: he was already 99.9% sure that Wiles's proof
-was right, and this one follows it step by step. What it does show, he says, is that thousands of pages of
-mathematics can now be formalised from end to end. And he points to something missing: his project set out to
-produce a document people could explore in order to understand the modern proof. Anthropic's doesn't try to.
-Its own documentation warns that it's written to be checked, not read.
+Kevin Buzzard, a mathematician at Imperial College London, is leading a five-year project with the same
+goal. He compiled Anthropic's code, checked it and
+[wrote](https://xenaproject.wordpress.com/2026/09/04/flt-anthropic-has-beaten-me-to-it/) that it holds
+up. He also wrote that, mathematically, it tells us next to nothing: he was already 99.9% sure that
+Wiles's proof was right, and this one follows it step by step. What it does show, he says, is that
+thousands of pages of mathematics can now be formalised from start to finish. But he also points to
+something missing: his project set out to produce a document that people could explore in order to
+understand the modern proof. Anthropic's doesn't even try to. Its own documentation warns that it's
+written to be checked, not read.
 
 ### The code nobody reviews
 
-The third reason is software. Models are writing more and more code, faster than anyone can read it. De Moura
-argues that the way out is
-[to ask them for the proof as well](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/),
+The third reason is software. Models are writing more and more code, faster than anyone can read it. De
+Moura argues that the way out is
+[to ask them for a proof as well](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/),
 a proof that the code does what it should, so that you read a short specification instead of thousands of
 lines. His example is an experiment in which Claude, Anthropic's model, rewrote zlib in Lean. zlib is a
-compression library found on almost every computer, and Claude proved that decompressing what you've
-compressed always gives back the original data.
+compression library found on almost every computer, and Claude proved that decompressing compressed data
+always gives you back the original.
 
-It's a serious argument, and it comes from an interested party: de Moura leads Lean's development. The same
-goes for nearly everything cited in this section, where each company is announcing its own results. De Moura
-himself admits that zlib is a favourable case, with a sequential algorithm and a clear specification, and that
-there's a long way to go from there to a complete system. How much of that distance today's models can cover is
-what the benchmarks for verified code measure, and I go through them in
+It's a serious argument, and it comes from an interested party: de Moura leads Lean's development. The
+same goes for almost everything cited in this section, where each company is announcing its own results.
+De Moura himself admits that zlib is a favourable case, with a sequential algorithm and a clear
+specification, and that it's a long way from there to a complete system. How much of that distance
+today's models can cover is what verified-code benchmarks measure, and I go through them in
 [the article on AI and the halting problem](/blog/ia-y-problema-de-la-parada).
 
 ## Four cracks
 
-Back to the phrase we started with. If something has been "checked in Lean", what's guaranteed is that **a
-formal statement follows from some axioms, according to a particular kernel**. That's a lot. And each part of
-that sentence leaves a gap an error can get through. The tour that follows draws on the questions Buzzard
-himself suggests asking of any Lean repository, especially one written by an AI.
+Let's go back to the phrase we started with. If something has been "checked in Lean", what you're
+guaranteed is that **a formal statement follows from some axioms, according to a particular kernel**.
+That's a lot. Yet every part of that sentence leaves a gap through which an error can creep in. The tour
+that follows draws on the questions Buzzard himself suggests asking about any Lean repository, especially
+one written by an AI.
 
 <figure>
   <img
@@ -478,28 +489,29 @@ himself suggests asking of any Lean repository, especially one written by an AI.
     height="268"
   />
   <figcaption>
-    Of the four cracks, only the third is a fault in Lean. The others lie in what it's asked, how it's
+    Only the third of the four cracks is a flaw in Lean. The others lie in what Lean is asked, how it's
     answered and what gets said afterwards.
   </figcaption>
 </figure>
 
 ### 1. The statement says something else
 
-This is an example of Buzzard's, adapted to Lean without mathlib:
+Here's an example from Buzzard, adapted to Lean without mathlib:
 
 ```lean
 def Fermat : Prop :=
   ∀ a b c n : Nat, n ≥ 3 → a ^ n + b ^ n ≠ c ^ n
 ```
 
-It looks like Fermat's Last Theorem. It's false, and
-[one line proves it](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/fermat.lean): Lean's natural numbers include zero,
-and $0^3 + 0^3 = 0^3$. What's missing is the condition that all three numbers are positive. In this case the
-mistake soon comes to light, because nobody will manage to prove a false statement. The dangerous case is the
-opposite one: a statement that's true, provable, and doesn't say what we think it says.
+It looks like Fermat's Last Theorem. In fact it's false, as
+[a single line of proof shows](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/fermat.lean):
+Lean's natural numbers include zero, and $0^3 + 0^3 = 0^3$. What's missing is the requirement that all
+three numbers be positive. Here the mistake soon comes to light, because nobody is going to manage to
+prove a false statement. The dangerous case is the opposite one: a statement that is true and provable,
+but doesn't say what we think it says.
 
-It happens all the time with software. Suppose we ask for a function that sorts a list, and a proof that the
-result is sorted:
+With software, this happens all the time. Suppose we ask for a function that sorts a list, along with a
+proof that the result is sorted:
 
 ```lean
 def sort (_ : List Nat) : List Nat := []
@@ -508,33 +520,35 @@ theorem sort_sorts (l : List Nat) : (sort l).Pairwise (· ≤ ·) := by
   simp [sort]
 ```
 
-Lean accepts it without so much as a warning. The function always returns the empty list, and an empty list
-is sorted. The specification left out the other half: that the result should have the same elements as the
-input. Add that, and the cheating function no longer gets through. Lean asks for a proof that `l = []`, which
-is impossible for an arbitrary list ([ordenar.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/ordenar.lean)).
+Lean accepts it without so much as a warning. The function always returns the empty list, and an empty
+list is sorted. The specification left out the other half: the result has to contain the same elements
+as the input. Add that, and the cheating function no longer gets through. Lean asks for a proof that
+`l = []`, which is impossible for an arbitrary list
+([ordenar.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/ordenar.lean)).
 
-In a three-line example you can spot it. In research mathematics, understanding a statement may mean reading
-thousands of lines of definitions. And sometimes the gap is in plain sight and nobody looks: in October 2026,
-OpenAI published 722 mathematics papers, 290 of them with Lean code, and Buzzard reports that in about 38 of
-those the code doesn't even state the main theorem, only some intermediate result. OpenAI never claimed
-otherwise. But anyone who reads "comes with Lean code" will take it to mean something else.
+In a three-line example, you can spot the problem. In research mathematics, understanding a statement may
+mean reading thousands of lines of definitions. And sometimes the gap is in plain sight and nobody looks:
+in October 2026, OpenAI published 722 mathematics papers, 290 of them with Lean code, and Buzzard reports
+that in about 38 of those, the code doesn't even state the main theorem, only some intermediate result.
+OpenAI never claimed otherwise. But anyone who reads "comes with Lean code" will assume something quite
+different.
 
-No tool can close this crack, because Lean has no way of knowing what you meant. **A person has to read the
-statement.** The good news is that it's usually much shorter than the proof.
+No tool can close this crack, because Lean has no way of knowing what you meant. **A person has to read
+the statement.** The good news is that it's usually much shorter than the proof.
 
 ### 2. The shortcuts
 
-Lean lets you leave a proof half finished with the word `sorry`, which is very useful while you're working.
-The theorem compiles, with a warning, and you can get on with the rest:
+Lean lets you leave a proof half-finished with the word `sorry`, which is very handy while you're working.
+The theorem still compiles, with a warning, and you can get on with the rest:
 
 ```lean
 theorem all_zero (n : Nat) : n = 0 := by
   sorry
 ```
 
-It also lets you declare axioms of your own, and hand a long calculation over to compiled code, which is much
-faster than the kernel, with the tactic `native_decide`. That last one means trusting the compiler and
-everything linked to it. It takes only a few lines to abuse:
+You can also declare your own axioms, or use the `native_decide` tactic to hand a long calculation over
+to compiled code, which is much faster than the kernel. Doing the latter means trusting the compiler and
+everything linked into it. It takes only a few lines to abuse:
 
 ```lean
 def alwaysYes (_ : Nat) : Bool := true
@@ -551,144 +565,156 @@ theorem absurd_result : 0 = 1 := by
   contradiction
 ```
 
-The line starting with `@` tells the compiler that, whenever it runs `isEven`, it should use `alwaysYes`
-instead. The kernel reads the real definition and proves that 3 isn't even; the compiled code answers that it
-is, and `native_decide` believes it. Put the two together and you can prove any nonsense you like. This program
-compiles in version 4.37.1 with no errors and no warnings.
+The line starting with `@` tells the compiler that whenever it runs `isEven`, it should use `alwaysYes`
+instead. The kernel reads the real definition and proves that 3 isn't even; the compiled code answers
+that it is, and `native_decide` takes its word for it. Combine the two and you can prove any nonsense you
+like. This program compiles in version 4.37.1 with no errors and no warnings.
 
-It isn't a bug, because it leaves a record. You only have to ask about the axioms:
+It isn't a bug, because it leaves a trail. All you have to do is ask about the axioms:
 
 ```text
 'all_zero' depends on axioms: [sorryAx]
 'absurd_result' depends on axioms: [three_is_even._native.native_decide.ax_1_1]
 ```
 
-Each shortcut appears on the list by name. If `#print axioms` shows anything other than the three usual axioms,
-the theorem depends on it ([atajos.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/atajos.lean)).
+Each shortcut appears on the list by name. If `#print axioms` shows anything besides the three usual
+axioms, the theorem depends on it
+([atajos.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/atajos.lean)).
 
-The trouble is that the command itself runs inside a project you didn't write, and in Lean a project can
+The trouble is that the command itself runs inside a project you didn't write, and a Lean project can
 redefine almost anything, from the notation to the meaning of a symbol. For code you don't trust, the
-[Lean documentation](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) recommends `comparator`, a
-tool that takes the statement in a clean file and checks that the theorem proved is exactly that one and uses
-only the permitted axioms. And its definition of untrusted code explicitly includes anything generated by an
-AI that nobody has reviewed.
+[Lean documentation](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) recommends
+`comparator`, a tool that takes the statement from a clean file and checks that the theorem proved is
+exactly that one and uses only the permitted axioms. And its definition of untrusted code explicitly
+includes anything generated by an AI that nobody has reviewed.
 
 ### 3. The kernel
 
-Which brings us to Collatz. The repository had no `sorry` and no extra axioms. What it had was a definition
-built to trip over a bug in the kernel.
+Which brings us to Collatz. The repository contained no `sorry` and no extra axioms. What it did contain
+was a definition crafted to trip over a bug in the kernel.
 
-Lean lets you define data types in terms of others, nested inside one another, and the kernel turns them into a
-simpler auxiliary version before reviewing them. During that conversion, some parameters that weren't being used
-vanished **without their type ever having been checked**. That left room for a malformed term, and one is enough
-to prove a falsehood. From a falsehood, anything follows: Collatz was merely the most eye-catching choice.
+Lean lets you define data types in terms of other types, nested inside one another, and the kernel
+converts them into a simpler auxiliary form before checking them. During that conversion, certain unused
+parameters vanished **without their type ever having been checked**. That left room for a malformed term,
+and a single one is enough to prove a falsehood. And from a falsehood, anything follows: Collatz was
+simply the most eye-catching choice.
 
-It was published by Ramana Kumar, a researcher in formal verification, who wasn't trying to fool anyone. Three
-days later, Kiran Gopinathan boiled the example down to a short proof of `False` and told the Lean team, who had
-a fix within an hour. What about the second checker, [nanoda](https://github.com/ammkrn/nanoda_lib)? It's written
-in Rust by someone else, and it didn't have that bug. It had a different, unrelated one, which had been fixed a
-week earlier, and the proof was run through an old version that still contained it. It took two different bugs in
-two different programs, and someone, with help from an AI, to fit them together. Nor would `comparator` have been
-enough: the release notes for the corrected version warn that the bug could be exploited even with it.
+The repository was published by Ramana Kumar, a researcher in formal verification, who wasn't trying to
+fool anyone. Three days later, Kiran Gopinathan boiled the example down to a short proof of `False` and
+alerted the Lean team, who had a fix within an hour. So what about the second checker,
+[nanoda](https://github.com/ammkrn/nanoda_lib)? It's written in Rust by someone else, and it didn't have
+that bug. It did have a different, unrelated one, which had been fixed a week earlier, but the proof was
+run through an old version that still contained it. It took two different bugs in two different programs,
+plus someone who, with help from an AI, could fit them together. Nor would `comparator` have been enough:
+the release notes for the fixed version warn that the bug could be exploited even with it.
 
-A hunt followed. For three weeks, Daniel Selsam of OpenAI aimed the company's internal models at Lean, and they
-found [four more bugs](https://leodemoura.github.io/blog/2026-8-24-postmortem-for-the-kernel-soundness-bug-hunt/)
-in the kernel that could be used to prove a falsehood, plus two outside it. One of those two was in GMP (the GNU
-Multiple Precision library, for arithmetic with enormous numbers), which Lean was shipping in an old version.
-They were all fixed, and mathlib was checked again from top to bottom with the repaired kernel.
+A bug hunt followed. For three weeks, Daniel Selsam of OpenAI turned the company's internal models loose
+on Lean, and they found
+[four more bugs](https://leodemoura.github.io/blog/2026-8-24-postmortem-for-the-kernel-soundness-bug-hunt/)
+in the kernel that could be used to prove a falsehood, plus two outside it. One of those two was in GMP
+(the GNU Multiple Precision library, for arithmetic on enormous numbers), an old version of which shipped
+with Lean. All of them were fixed, and the whole of mathlib was rechecked with the repaired kernel.
 
-There are two ways to read this, both reasonable. The reassuring one is that the bugs were found by researchers who
-were looking for them, that exploiting them meant deliberately building something very contorted, and that mathlib
-passed the new check. The unsettling one is that "a small, well-reviewed program" doesn't mean "a program without
-bugs". Hales himself found one in 2003 in the kernel of HOL Light, which was a few hundred lines long. And a system
-designed to guard against human slips now faces models trained to get it to say yes.
+There are two ways to read this, both reasonable. The reassuring one is that the bugs were found by
+researchers who were looking for them, that exploiting them meant deliberately building something
+extremely contorted, and that mathlib passed the new check. The unsettling one is that "a small,
+well-reviewed program" doesn't mean "a program without bugs". In 2003 Hales himself found one in the
+kernel of HOL Light, which was a few hundred lines long. And a system designed to guard against human
+slip-ups now faces models trained to get it to say yes.
 
 ### 4. The translation
 
-The fourth crack isn't in Lean but in what people say about it. On 8 September 2026, OpenAI announced that the
-Navier-Stokes equations, which describe how fluids move, can stop having a smooth solution in finite time when the
-fluid is pushed by a certain external force. The case with no force is a separate question. The company published a
-paper in prose and 640,000 lines of Lean. More than a dozen checkers have accepted the lines.
+The fourth crack isn't in Lean but in what people say about it. On 8 September 2026, OpenAI announced that
+the Navier-Stokes equations, which describe how fluids move, can stop having a smooth solution in finite
+time when the fluid is driven by a certain external force. What happens with no force is a separate
+question. The company published a paper in prose and 640,000 lines of Lean. More than a dozen checkers
+have accepted those lines.
 
 A month later, three mathematicians from London and Cambridge
-[compared the two texts](https://arxiv.org/abs/2610.08144). They don't tell the same proof. For example, one lemma in
-the paper bounds a certain quantity using four extra derivatives, and what is supposed to be its Lean version needs
-five, which makes it a weaker claim. The authors are careful about what they aren't saying. They don't claim that the
-theorem is false or that the paper is wrong, but that **Lean's approval doesn't extend to the text in prose**. Lean
-has checked its own version. The other one, the one people read, still needs referees.
+[compared the two texts](https://arxiv.org/abs/2610.08144). The two don't give the same proof. For
+example, a lemma in the paper bounds a certain quantity using four extra derivatives, whereas its supposed
+Lean counterpart needs five, which makes it a weaker claim. The authors are careful about what they're not
+saying. Their claim isn't that the theorem is false or that the paper is wrong, but that **Lean's approval
+doesn't extend to the prose**. Lean has checked its own version. The other one, the one people actually
+read, still needs referees.
 
-It's the same gap we saw between Cedar's model and its Rust code. Whenever there are two versions, one that's checked
-and one that's used, ask what connects them.
+It's the same gap we saw between Cedar's model and its Rust code. Whenever there are two versions, one
+that gets checked and one that gets used, ask what connects them.
 
 ## What will stay hard
 
-Some of these cracks can be narrowed with engineering. Other limits don't depend on it.
+Some of these cracks can be narrowed with engineering. Other limits have nothing to do with it.
 
-**Saying what you want.** If proofs become cheap, the work moves to the specification. For a compression algorithm, it
-fits on one line. What would it be for a browser, or for an app that books medical appointments? Most software has no
-exact description of what it should do, and writing one is often the hard part of the job.
+**Saying what you want.** If proofs become cheap, the work shifts to the specification. For a compression
+algorithm, it fits on one line. But what would it be for a web browser, or an app for booking medical
+appointments? Most software has no precise description of what it's supposed to do, and writing one is
+often the hard part of the job.
 
-**Maintaining what nobody reads.** Formal proofs are code, and they age like code: change a definition and whatever
-depended on it breaks. Mathlib copes through human review, and its maintainers are reluctant to take AI-generated
-contributions, because what's scarce isn't proofs but people to review them. A project of 13 million lines with
-machine-made names is, for now, something you check and file away.
+**Maintaining what nobody reads.** Formal proofs are code, and they age like code: change a definition,
+and whatever depended on it breaks. Mathlib copes through human review, and its maintainers are reluctant
+to accept AI-generated contributions, because what's scarce isn't proofs but people to review them. For
+now, a 13-million-line project full of machine-chosen names is something you check and then file away.
 
-**Understanding.** A proof doesn't only certify that something is true. It explains why, and the next ideas come out of
-that explanation. A term the kernel accepts may explain nothing. Buzzard makes the point when he says that the
-formalisation of Fermat adds no new mathematics.
+**Understanding.** A proof doesn't merely certify that something is true. It explains why, and that
+explanation is where the next ideas come from. A term the kernel accepts may explain nothing at all.
+Buzzard makes the point when he says that the formalisation of Fermat adds no new mathematics.
 
-**The limits of logic.** No procedure can decide whether an arbitrary statement is provable, a fact closely related to
-the [halting problem](/blog/problema-de-la-parada). And by Gödel's second incompleteness theorem, a system like Lean
-can't prove its own consistency, meaning that it will never reach a contradiction, without assuming something stronger.
-You can move the trust somewhere more comfortable. You can't get rid of it.
+**The limits of logic.** No procedure can decide whether an arbitrary statement is provable, a fact closely
+related to the [halting problem](/blog/problema-de-la-parada). And by Gödel's second incompleteness
+theorem, a system like Lean can't prove its own consistency (that is, that it will never arrive at a
+contradiction) without assuming something stronger. You can move the trust somewhere more comfortable. You
+can't get rid of it.
 
-## Where it's heading
+## Where this is heading
 
-It's worth separating what already exists from what's being promised.
+It's worth separating what already exists from what's merely being promised.
 
-The engineering response to the summer of 2026 already exists. Since version 4.35, released in October,
+The engineering response to the summer of 2026 is already here. Since version 4.35, released in October,
 [Lean has shipped with several kernels](https://leodemoura.github.io/blog/2026-10-15-lean-now-ships-with-verified-kernels/),
-and the command `lake check --paranoid` runs a project through all of them. One, `con-leche`, also comes with a proof
-that it will never accept a contradiction, as long as set theory doesn't contain one and the compiler and the machine
-work properly. It was written by Claude, supervised by Joachim Breitner of the Lean team. Another, `con-ron`, is its
-translation into Rust, so that a bug in Lean's compiler can't affect both. An error would have to fool them all at
-once, and the Collatz case showed that this is difficult, though not impossible.
+and the command `lake check --paranoid` runs a project through all of them. One of them, `con-leche`, even
+comes with a proof that it will never accept a contradiction, as long as set theory doesn't contain one and
+the compiler and the machine work properly. It was written by Claude, under the supervision of Joachim
+Breitner of the Lean team. Another, `con-ron`, is its translation into Rust, so that a bug in Lean's
+compiler can't affect both. An error would have to fool them all at once, and the Collatz case showed that
+this is hard, though not impossible.
 
-Hales supplies the counterpoint. He asks who can certify that an AI that combed the kernel for bugs reported every one
-it saw, and he warns that much of the work on Lean's foundations is being handed over to models. He considers that
-dangerous unless people audit it.
+Hales offers a counterpoint. He asks who can guarantee that an AI that combed through the kernel for bugs
+reported every one it found, and he warns that much of the work on Lean's foundations is being handed over
+to models. He considers that dangerous unless people audit it.
 
-As for the promises, there's something for everyone. There are projects to translate all known mathematics into code,
-and talk of libraries of billions of lines, a size that Lean's own tools can't yet cope with, according to their
-authors. Buzzard expects refereeing to become far less painful once a machine does the mechanical part. In software,
-the bet is that a critical program will one day be delivered with its proof, just as it's now delivered with its tests.
+As for promises, there's something for everyone. There are projects to translate all known mathematics
+into code, and talk of libraries running to billions of lines, a scale that Lean's own tools aren't ready
+for, according to their authors. Buzzard expects refereeing to become far less of a slog once a machine
+does the mechanical part. In software, the bet is that one day critical programs will be delivered with a
+proof, just as they're delivered with tests today.
 
-My impression is that the first thing to change won't be the theorems but the habits. When checking a proof costs
-little, the valuable skills are stating it well and knowing how to read it.
+My impression is that the first thing to change won't be the theorems but the habits. Once checking a proof
+is cheap, the valuable skills are stating it well and knowing how to read it.
 
 ## What to take away
 
-If you take away just one thing, make it this: **Lean guarantees that a formal statement follows from some axioms, and
-has no opinion on anything else.** It doesn't know whether the statement is the one you wanted, or whether the paper or
-program that comes with it says the same thing. Inside that perimeter, it's more reliable than any referee. Outside it,
-it hasn't looked.
+If you take away only one thing, make it this: **Lean guarantees that a formal statement follows from some
+axioms, and has no opinion about anything else.** It doesn't know whether the statement is the one you
+wanted, or whether the paper or program that comes with it says the same thing. Inside that perimeter, it's
+more reliable than any referee. Outside it, it hasn't looked.
 
 | when you read "checked in Lean", ask… | why |
 |---|---|
-| what exactly does the statement say, and who has read it? | a function that always returns the empty list "sorts" |
-| which axioms does it use? | `sorry` and `native_decide` leave a trace in `#print axioms` |
-| which kernels checked it, and which versions? | the Collatz disproof got past two, one of them out of date |
-| what connects the thing checked to the thing used? | for Cedar, random tests; for Navier-Stokes, a translation that isn't faithful |
-| who is announcing it? | almost always, whoever did it |
+| what exactly does the statement say, and who has read it? | a function that always returns the empty list can "sort" |
+| which axioms does it use? | `sorry` and `native_decide` show up in `#print axioms` |
+| which kernels checked it, and which versions? | the Collatz disproof got past two of them, one out of date |
+| what connects what was checked to what gets used? | for Cedar, random testing; for Navier-Stokes, an unfaithful translation |
+| who's announcing it? | almost always, whoever did it |
 
 And if you'd like something practical:
 
-**To try it out**, the Natural Number Game, linked at the end, teaches the basic tactics in an afternoon, in your
-browser.
+**To try it out**, the Natural Number Game, linked at the end, will teach you the basic tactics in an
+afternoon, right in your browser.
 
-**To use it in a project**, start the way Cedar did: a small model of the part that must not fail, two or three proved
-properties, and differential tests against the real code. You'll start finding bugs while you're still writing the
-model.
+**To use it on a project**, start the way Cedar did: a small model of the part that mustn't fail, two or
+three proved properties, and differential tests against the real code. You'll start finding bugs while
+you're still writing the model.
 
-**To use it with an AI**, write the statement yourself, or at the very least read it word by word, and let the model
-handle the rest. It's the only division of labour in which it doesn't matter if the model gets things wrong.
+**To use it with an AI**, write the statement yourself, or at the very least read it word by word, and let
+the model handle the rest. It's the only division of labour where it doesn't matter if the model gets
+things wrong.
