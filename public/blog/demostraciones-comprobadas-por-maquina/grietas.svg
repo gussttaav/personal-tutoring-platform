@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 268" width="740" height="268" role="img"
+ aria-label="El camino desde lo que se quiere demostrar hasta la palabra aceptado, en cuatro cajas: la idea en prosa, el enunciado en Lean, la demostración en Lean y el núcleo, que acepta. Debajo, en rojo, dónde puede fallar cada tramo. Entre la idea y el enunciado, la grieta 1: el enunciado dice otra cosa. En la demostración, la grieta 2: atajos como sorry, axiomas añadidos o native_decide. En el núcleo, la grieta 3: un fallo de programación. Y una línea discontinua une la demostración en Lean con el artículo en prosa, la grieta 4: el texto puede decir algo que Lean no ha comprobado.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #86948a; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.08); }
+  .bx.w { stroke: #e8a24c; fill: rgba(232,162,76,0.10); }
+  .bx.x { stroke: #ffb4ab; fill: rgba(255,180,171,0.10); }
+  .bx.g { stroke: #3b3b3e; }
+  .bx.d { stroke: #86948a; stroke-dasharray: 3 3; }
+  .bx.o { fill: #131315; }
+  .lb { font-size: 12px; font-weight: 600; text-anchor: middle; }
+  .sb { font-size: 10.5px; fill: #86948a; text-anchor: middle; }
+  .tx { font-size: 11px; }
+  .hd { font-size: 10px; fill: #86948a; letter-spacing: 0.1em; }
+  .m { fill: #4edea3; }
+  .w { fill: #e8a24c; }
+  .x { fill: #ffb4ab; }
+  .ln { fill: none; stroke: #86948a; stroke-width: 1.2; }
+  .ln.m { stroke: #4edea3; }
+  .ln.w { stroke: #e8a24c; }
+  .ln.x { stroke: #ffb4ab; }
+  .ar { fill: none; stroke: #86948a; stroke-width: 1.2; marker-end: url(#a); }
+  .ar.m { stroke: #4edea3; marker-end: url(#am); }
+  .ar.w { stroke: #e8a24c; marker-end: url(#aw); }
+  .ar.x { stroke: #ffb4ab; marker-end: url(#ax); }
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#86948a"/></marker><marker id="am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#4edea3"/></marker><marker id="aw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#e8a24c"/></marker><marker id="ax" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#ffb4ab"/></marker></defs>
+<rect class="bx " x="16.0" y="120.0" width="126.0" height="44.0" rx="6"/>
+<text class="lb" x="79.0" y="146.0">Idea en prosa</text>
+<path class="ar" d="M144.0,142.0 L189.0,142.0"/>
+<rect class="bx " x="192.0" y="120.0" width="126.0" height="44.0" rx="6"/>
+<text class="lb" x="255.0" y="146.0">Enunciado en Lean</text>
+<path class="ar" d="M320.0,142.0 L365.0,142.0"/>
+<rect class="bx " x="368.0" y="120.0" width="112.0" height="44.0" rx="6"/>
+<text class="lb" x="424.0" y="146.0">Demostración</text>
+<path class="ar" d="M482.0,142.0 L527.0,142.0"/>
+<rect class="bx m" x="530.0" y="120.0" width="100.0" height="44.0" rx="6"/>
+<text class="lb m" x="580.0" y="146.0">Núcleo</text>
+<path class="ar m" d="M632.0,142.0 L664.0,142.0"/>
+<text class="lb m" x="670.0" y="146.0" style="text-anchor:start">aceptado</text>
+<rect class="bx d" x="354.0" y="24.0" width="140.0" height="40.0" rx="6"/>
+<text class="lb" x="424.0" y="48.0">Artículo en prosa</text>
+<path class="ln x" d="M424,66 L424,118" style="stroke-dasharray:5 5"/>
+<path class="ln x" d="M167.0,148.0 L167.0,192.0"/>
+<circle cx="167.0" cy="202.0" r="10" fill="#131315" stroke="#ffb4ab"/>
+<text class="lb x" x="167.0" y="206.0">1</text>
+<text class="hd x" x="167.0" y="230.0" style="text-anchor:middle">EL ENUNCIADO</text>
+<text class="sb" x="167.0" y="246.0">dice otra cosa</text>
+<path class="ln x" d="M424.0,166.0 L424.0,192.0"/>
+<circle cx="424.0" cy="202.0" r="10" fill="#131315" stroke="#ffb4ab"/>
+<text class="lb x" x="424.0" y="206.0">2</text>
+<text class="hd x" x="424.0" y="230.0" style="text-anchor:middle">LOS ATAJOS</text>
+<text class="sb" x="424.0" y="246.0">sorry, axiomas,</text>
+<text class="sb" x="424.0" y="260.0">native_decide</text>
+<path class="ln x" d="M580.0,166.0 L580.0,192.0"/>
+<circle cx="580.0" cy="202.0" r="10" fill="#131315" stroke="#ffb4ab"/>
+<text class="lb x" x="580.0" y="206.0">3</text>
+<text class="hd x" x="580.0" y="230.0" style="text-anchor:middle">EL NÚCLEO</text>
+<text class="sb" x="580.0" y="246.0">un fallo de</text>
+<text class="sb" x="580.0" y="260.0">programación</text>
+<circle cx="424" cy="92" r="10" fill="#131315" stroke="#ffb4ab"/>
+<text class="lb x" x="424.0" y="96.0">4</text>
+<text class="hd x" x="446.0" y="88.0" style="text-anchor:start">LA TRADUCCIÓN</text>
+<text class="sb" x="446.0" y="103.0" style="text-anchor:start">el texto afirma algo que Lean no comprobó</text>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 264" width="760" height="264" role="img"
+ aria-label="Timeline from 1965 to 2026. Above, the three sources of distrust. In proofs by computer: the four colour theorem, proved in 1976 and checked in Coq in 2005. In hardware: the Pentium division bug, in 1994. In human referees: the Kepler conjecture, proved in 1998 and checked in 2014. Below, the systems: Automath in 1967, LCF in 1972, Mizar in 1973, Coq in 1984, Isabelle in 1986, Lean in 2013 and mathlib in 2017.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #86948a; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.08); }
+  .bx.w { stroke: #e8a24c; fill: rgba(232,162,76,0.10); }
+  .bx.x { stroke: #ffb4ab; fill: rgba(255,180,171,0.10); }
+  .bx.g { stroke: #3b3b3e; }
+  .bx.d { stroke: #86948a; stroke-dasharray: 3 3; }
+  .bx.o { fill: #131315; }
+  .lb { font-size: 12px; font-weight: 600; text-anchor: middle; }
+  .sb { font-size: 10.5px; fill: #86948a; text-anchor: middle; }
+  .tx { font-size: 11px; }
+  .hd { font-size: 10px; fill: #86948a; letter-spacing: 0.1em; }
+  .m { fill: #4edea3; }
+  .w { fill: #e8a24c; }
+  .x { fill: #ffb4ab; }
+  .ln { fill: none; stroke: #86948a; stroke-width: 1.2; }
+  .ln.m { stroke: #4edea3; }
+  .ln.w { stroke: #e8a24c; }
+  .ln.x { stroke: #ffb4ab; }
+  .ar { fill: none; stroke: #86948a; stroke-width: 1.2; marker-end: url(#a); }
+  .ar.m { stroke: #4edea3; marker-end: url(#am); }
+  .ar.w { stroke: #e8a24c; marker-end: url(#aw); }
+  .ar.x { stroke: #ffb4ab; marker-end: url(#ax); }
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#86948a"/></marker><marker id="am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#4edea3"/></marker><marker id="aw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#e8a24c"/></marker><marker id="ax" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#ffb4ab"/></marker></defs>
+<text class="hd w" x="20.0" y="24.0" style="text-anchor:start">THE DISTRUST</text>
+<text class="hd m" x="20.0" y="250.0" style="text-anchor:start">THE SYSTEMS</text>
+<path class="ln" d="M20.0,178.0 L740.0,178.0"/>
+<path class="ln" d="M87.4,174.0 L87.4,182.0"/>
+<text class="sb" x="87.4" y="169.0">1970</text>
+<path class="ln" d="M202.1,174.0 L202.1,182.0"/>
+<text class="sb" x="202.1" y="169.0">1980</text>
+<path class="ln" d="M316.9,174.0 L316.9,182.0"/>
+<text class="sb" x="316.9" y="169.0">1990</text>
+<path class="ln" d="M431.6,174.0 L431.6,182.0"/>
+<text class="sb" x="431.6" y="169.0">2000</text>
+<path class="ln" d="M546.4,174.0 L546.4,182.0"/>
+<text class="sb" x="546.4" y="169.0">2010</text>
+<path class="ln" d="M661.1,174.0 L661.1,182.0"/>
+<text class="sb" x="661.1" y="169.0">2020</text>
+<path class="ln w" d="M156.2,62.0 L489.0,62.0"/>
+<circle cx="156.2" cy="62.0" r="4.5" fill="#e8a24c"/>
+<circle cx="489.0" cy="62.0" r="4.5" fill="#4edea3"/>
+<text class="lb w" x="156.2" y="51.0" style="text-anchor:start">Four colours</text>
+<text class="sb" x="156.2" y="79.0">1976</text>
+<text class="sb" x="489.0" y="79.0">checked, 2005</text>
+<circle cx="362.8" cy="118.0" r="4.5" fill="#ffb4ab"/>
+<text class="lb x" x="352.8" y="122.0" style="text-anchor:end">Pentium bug</text>
+<text class="sb" x="362.8" y="136.0">1994</text>
+<path class="ln w" d="M408.7,118.0 L592.3,118.0"/>
+<circle cx="408.7" cy="118.0" r="4.5" fill="#e8a24c"/>
+<circle cx="592.3" cy="118.0" r="4.5" fill="#4edea3"/>
+<text class="lb w" x="408.7" y="107.0" style="text-anchor:start">Kepler</text>
+<text class="sb" x="408.7" y="135.0">1998</text>
+<text class="sb" x="592.3" y="135.0">checked, 2014</text>
+<path class="ln m" d="M53.0,178.0 L53.0,191.0"/>
+<circle cx="53.0" cy="178.0" r="4.5" fill="#4edea3"/>
+<text class="tx" x="53.0" y="202.0" style="text-anchor:middle">Automath 1967</text>
+<path class="ln m" d="M110.3,178.0 L110.3,213.0"/>
+<circle cx="110.3" cy="178.0" r="4.5" fill="#4edea3"/>
+<text class="tx" x="110.3" y="224.0" style="text-anchor:start">LCF 1972</text>
+<path class="ln m" d="M121.8,178.0 L121.8,191.0"/>
+<circle cx="121.8" cy="178.0" r="4.5" fill="#4edea3"/>
+<text class="tx" x="125.8" y="202.0" style="text-anchor:start">Mizar 1973</text>
+<path class="ln m" d="M248.0,178.0 L248.0,191.0"/>
+<circle cx="248.0" cy="178.0" r="4.5" fill="#4edea3"/>
+<text class="tx" x="253.0" y="202.0" style="text-anchor:end">Coq 1984</text>
+<path class="ln m" d="M271.0,178.0 L271.0,213.0"/>
+<circle cx="271.0" cy="178.0" r="4.5" fill="#4edea3"/>
+<text class="tx" x="271.0" y="224.0" style="text-anchor:middle">Isabelle 1986</text>
+<path class="ln m" d="M580.8,178.0 L580.8,191.0"/>
+<circle cx="580.8" cy="178.0" r="4.5" fill="#4edea3"/>
+<text class="tx" x="580.8" y="202.0" style="text-anchor:middle">Lean 2013</text>
+<path class="ln m" d="M626.7,178.0 L626.7,213.0"/>
+<circle cx="626.7" cy="178.0" r="4.5" fill="#4edea3"/>
+<text class="tx" x="626.7" y="224.0" style="text-anchor:middle">mathlib 2017</text>
+</svg>

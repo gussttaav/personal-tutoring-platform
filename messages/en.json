@@ -1058,7 +1058,8 @@
       "rendimiento": "Performance",
       "seguridad": "Security",
       "sql": "SQL",
-      "tokenizacion": "Tokenisation"
+      "tokenizacion": "Tokenisation",
+      "verificacion": "Formal verification"
     },
     "filters": {
       "label": "Filter articles",

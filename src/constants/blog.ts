@@ -42,6 +42,7 @@ export const BLOG_TOPICS = [
   "seguridad",
   "sql",
   "tokenizacion",
+  "verificacion",
 ] as const satisfies readonly BlogTopic[];
 
 // Compile-time completeness: a union member missing from its list fails the build.

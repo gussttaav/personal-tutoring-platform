@@ -573,7 +573,8 @@ export type BlogTopic =
   | "rendimiento"
   | "seguridad"
   | "sql"
-  | "tokenizacion";
+  | "tokenizacion"
+  | "verificacion";
 
 /** A minimal post pointer used for prev/next navigation. */
 export interface PostRef {
