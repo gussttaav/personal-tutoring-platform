@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 226" width="720" height="226" role="img"
+ aria-label="A la izquierda, fuera de la zona de confianza, tres cajas que pueden equivocarse: una persona, una táctica y un modelo de IA. Las tres producen lo mismo, un término de demostración, que cruza la frontera hacia la derecha. Dentro de la zona de confianza sólo hay una caja, el núcleo, unos miles de líneas de código que comprueban cada paso. Del núcleo salen dos flechas: acepta, y el teorema queda demostrado con esos axiomas; o rechaza, y da igual quién lo haya escrito.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #86948a; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.08); }
+  .bx.w { stroke: #e8a24c; fill: rgba(232,162,76,0.10); }
+  .bx.x { stroke: #ffb4ab; fill: rgba(255,180,171,0.10); }
+  .bx.g { stroke: #3b3b3e; }
+  .bx.d { stroke: #86948a; stroke-dasharray: 3 3; }
+  .bx.o { fill: #131315; }
+  .lb { font-size: 12px; font-weight: 600; text-anchor: middle; }
+  .sb { font-size: 10.5px; fill: #86948a; text-anchor: middle; }
+  .tx { font-size: 11px; }
+  .hd { font-size: 10px; fill: #86948a; letter-spacing: 0.1em; }
+  .m { fill: #4edea3; }
+  .w { fill: #e8a24c; }
+  .x { fill: #ffb4ab; }
+  .ln { fill: none; stroke: #86948a; stroke-width: 1.2; }
+  .ln.m { stroke: #4edea3; }
+  .ln.w { stroke: #e8a24c; }
+  .ln.x { stroke: #ffb4ab; }
+  .ar { fill: none; stroke: #86948a; stroke-width: 1.2; marker-end: url(#a); }
+  .ar.m { stroke: #4edea3; marker-end: url(#am); }
+  .ar.w { stroke: #e8a24c; marker-end: url(#aw); }
+  .ar.x { stroke: #ffb4ab; marker-end: url(#ax); }
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#86948a"/></marker><marker id="am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#4edea3"/></marker><marker id="aw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#e8a24c"/></marker><marker id="ax" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#ffb4ab"/></marker></defs>
+<text class="hd w" x="20.0" y="30.0" style="text-anchor:start">PUEDEN EQUIVOCARSE</text>
+<rect class="bx w" x="20.0" y="46.0" width="150.0" height="42.0" rx="6"/>
+<text class="lb w" x="95.0" y="71.0">Persona</text>
+<path class="ln" d="M172.0,67.0 L206.0,67.0"/>
+<rect class="bx w" x="20.0" y="104.0" width="150.0" height="42.0" rx="6"/>
+<text class="lb w" x="95.0" y="129.0">Táctica</text>
+<path class="ln" d="M172.0,125.0 L206.0,125.0"/>
+<rect class="bx w" x="20.0" y="162.0" width="150.0" height="42.0" rx="6"/>
+<text class="lb w" x="95.0" y="187.0">Modelo de IA</text>
+<path class="ln" d="M172.0,183.0 L206.0,183.0"/>
+<path class="ln" d="M206.0,67.0 L206.0,183.0"/>
+<path class="ar" d="M206.0,125.0 L346.0,125.0"/>
+<text class="sb" x="272.0" y="114.0">término de</text>
+<text class="sb" x="272.0" y="142.0">demostración</text>
+<rect class="bx" x="322" y="42" width="228" height="166" rx="10" style="stroke:#4edea3;stroke-dasharray:5 4"/>
+<text class="hd m" x="436.0" y="30.0" style="text-anchor:middle">ZONA DE CONFIANZA</text>
+<rect class="bx m" x="350.0" y="82.0" width="172.0" height="86.0" rx="6"/>
+<text class="lb m" x="436.0" y="114.0">Núcleo</text>
+<text class="sb" x="436.0" y="132.0">comprueba cada paso</text>
+<text class="sb" x="436.0" y="148.0">unos miles de líneas</text>
+<path class="ar m" d="M524.0,104.0 L580.0,84.0"/>
+<text class="lb m" x="588.0" y="78.0" style="text-anchor:start">acepta</text>
+<text class="sb" x="588.0" y="94.0" style="text-anchor:start">teorema demostrado</text>
+<text class="sb" x="588.0" y="108.0" style="text-anchor:start">con esos axiomas</text>
+<path class="ar x" d="M524.0,146.0 L580.0,166.0"/>
+<text class="lb x" x="588.0" y="164.0" style="text-anchor:start">rechaza</text>
+<text class="sb" x="588.0" y="180.0" style="text-anchor:start">da igual quién</text>
+<text class="sb" x="588.0" y="194.0" style="text-anchor:start">lo haya escrito</text>
+</svg>

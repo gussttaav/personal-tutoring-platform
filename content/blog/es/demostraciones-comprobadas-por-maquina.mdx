@@ -1,0 +1,774 @@
+---
+slug: demostraciones-comprobadas-por-maquina
+title: "Demostraciones que comprueba una máquina: qué garantizan y qué no"
+date: "2026-12-26"
+minutes: 24
+summary: "En julio de 2026, Lean, un programa que comprueba demostraciones, dio por buena una refutación falsa de la conjetura de Collatz. Cómo funciona un asistente de demostración, por qué basta con fiarse de un programa pequeño, de qué desconfianzas nació la idea, para qué se usa en matemáticas y en software, por qué la IA lo ha puesto de moda y por qué cuatro grietas puede colarse un error en algo ya comprobado."
+draft: false
+reading:
+  - kind: blog
+    title: "“…and the proof is checked in Lean”"
+    authors: "Kevin Buzzard"
+    year: "2026"
+    venue: "Xena Project"
+    lang: en
+    url: "https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/"
+    note: "Las cuatro preguntas que hay que hacerle a un repositorio de Lean antes de creérselo, contadas por quien revisó el de Fermat. Si sólo abres un enlace, que sea éste."
+  - kind: blog
+    title: "What mathematicians should know about the Lean Theorem Prover: questions of reliability and AI"
+    authors: "Thomas Hales"
+    year: "2026"
+    venue: "What's new (blog de Terence Tao)"
+    lang: en
+    url: "https://terrytao.wordpress.com/2026/10/09/what-mathematicians-should-know-about-the-lean-theorem-proverquestions-of-reliability-and-ai/"
+    note: "El autor de la demostración de Kepler repasa los fallos del verano de 2026 y lo que aún no se sabe de la teoría de Lean. La posdata sobre puertas traseras es lo más inquietante."
+  - kind: blog
+    title: "Postmortem for Kernel Soundness Bug #14576"
+    authors: "Leonardo de Moura"
+    year: "2026"
+    venue: "leodemoura.github.io"
+    lang: en
+    url: "https://leodemoura.github.io/blog/2026-8-1-postmortem-for-kernel-soundness-bug-14576/"
+    note: "El caso Collatz contado por el creador de Lean: qué fallaba, por qué un segundo comprobador tampoco lo vio y qué se cambió después."
+  - kind: paper
+    title: "History of Interactive Theorem Proving"
+    authors: "John Harrison, Josef Urban, Freek Wiedijk"
+    year: "2014"
+    venue: "Handbook of the History of Logic, vol. 9"
+    lang: en
+    url: "https://www.cl.cam.ac.uk/~jrh13/papers/joerg.pdf"
+    note: "La historia completa hasta 2014, de Automath a Flyspeck, escrita por tres protagonistas. Las secciones sobre LCF y sobre fiabilidad explican de dónde sale la idea del núcleo."
+  - kind: paper
+    title: "A formal proof of the Kepler conjecture"
+    authors: "Thomas Hales y otros 21 autores"
+    year: "2017"
+    venue: "Forum of Mathematics, Pi"
+    lang: en
+    url: "https://arxiv.org/abs/1501.02155"
+    note: "Cómo se comprueba una demostración que doce revisores no pudieron certificar. La introducción se lee sin saber nada de asistentes de demostración."
+  - kind: paper
+    title: "How We Built Cedar: A Verification-Guided Approach"
+    authors: "Craig Disselkoen y otros"
+    year: "2024"
+    venue: "FSE 2024"
+    lang: en
+    url: "https://arxiv.org/abs/2407.01688"
+    note: "El ejemplo industrial mejor contado: qué se demuestra, qué sólo se prueba y qué errores encontró cada método."
+  - kind: paper
+    title: "Navier-Stokes lost in translation"
+    authors: "Alexander Bastounis, Fabian Circelli, Anders C. Hansen"
+    year: "2026"
+    venue: "arXiv"
+    lang: en
+    url: "https://arxiv.org/abs/2610.08144"
+    note: "Por qué un teorema correcto en Lean no convierte en correcto el artículo que lo acompaña, con las dos versiones comparadas línea a línea."
+  - kind: interactivo
+    title: "Natural Number Game"
+    authors: "Kevin Buzzard, Jon Eugster y otros"
+    venue: "Lean Game Server"
+    lang: en
+    url: "https://adam.math.hhu.de/#/g/leanprover-community/nng4"
+    note: "Demostrar desde cero que 2 + 2 = 4 y todo lo que viene después, en el navegador y sin instalar nada. La mejor forma de entender qué es una táctica."
+areas: ["matematicas", "programacion"]
+cover: "/blog/demostraciones-comprobadas-por-maquina/portada.svg"
+tags: ["verificacion", "lenguajes", "llm"]
+aiImages: true
+---
+
+{/*
+  BLOG-31 — Demostraciones que comprueba una máquina: qué garantizan y qué no.
+
+  Tesis: Lean garantiza una cosa muy concreta, que un enunciado formal se deduce de unos axiomas,
+  y la garantiza casi sin depender de quién escribió la demostración. Todo lo demás (que el
+  enunciado sea el que se quería, que el texto en prosa diga lo mismo, que el código real se
+  parezca al modelo) queda fuera, y ahí están los errores.
+
+  Los ejemplos de Lean están ejecutados con Lean 4.37.1 (17-12-2026), sin mathlib. Los ficheros, en
+  public/blog/demostraciones-comprobadas-por-maquina/ejemplos/ (en/ para la versión inglesa). Los mensajes de error son
+  literales, sin la ruta del fichero. La documentación de la versión siguiente (4.38.0-rc2)
+  describe una opción, `trustEvalAsAxioms`, que habrá que activar para usar `native_decide`; en la
+  4.37.1 no existe, así que el texto no la menciona.
+
+  Cifras citadas, leídas en sus fuentes el 26-12-2026:
+    - Collatz: publicada el 25-07-2026 por Ramana Kumar, con ayuda de IA; Kiran Gopinathan la reduce
+      a una prueba de False el 28-07 (issue #14576); arreglo una hora después del informe. Pasó
+      también por una versión de nanoda de una semana antes, con otro fallo (de Moura, 01-08-2026).
+      Las notas de Lean 4.32.2 dicen que se podía explotar incluso con comparator.
+    - Caza de fallos (de Moura, 24-08-2026): 30-07 a 20-08; Daniel Selsam con modelos internos de
+      OpenAI. PR de solidez del núcleo: #14613, #14616, #14806 y la pareja #14807/#14843 (cuatro
+      arreglos; el último, aceptado también por nanoda). Del entorno de ejecución: #14838 (contador
+      de referencias) y #14833 (GMP 6.1.2). El texto dice «cuatro» y «dos»; el post no da un total.
+    - Núcleos verificados (de Moura, 15-10-2026): Lean 4.35.0, `lake check --paranoid`; con-leche,
+      escrito y demostrado por Claude con supervisión de Joachim Breitner; supone la consistencia
+      de la teoría de conjuntos; mathlib en unos 100 s con ocho hilos. con-ron, en Rust.
+    - Hales (09-10-2026): núcleo de «varios miles de líneas de C++»; mathlib, casi 300 000 teoremas,
+      2,5 millones de líneas, más de 700 colaboradores; Kepler, unos 20 años-persona y 500 000
+      líneas; fallo en HOL Light en 2003, con un núcleo de unos cientos de líneas; unos 25 núcleos
+      de Lean; más de una docena han confirmado Navier-Stokes.
+    - Fermat: Anthropic, 04-09-2026; 13 millones de líneas en 11 días, 6000 millones de tokens de
+      salida, sólo los tres axiomas estándar. El teorema del repositorio es para todo n ≥ 3; la
+      vía de Wiles que formaliza cubre los primos p ≥ 17 y el resto se apoya en flt-regular
+      (Buzzard, 04-09). Buzzard: «mathematically this work of anthropic tells us essentially
+      nothing»; 99,9 %; 1 M£ y cinco años. Repositorio: compilación de 5 h 32 min con 96 tareas,
+      nanoda acepta 1 052 234 declaraciones; «written to be checked rather than read».
+    - OpenAI, octubre de 2026 (Buzzard, 12-11): 722 artículos, 290 con código en Lean, unos 38 en
+      los que el código ni enuncia el teorema principal.
+    - Navier-Stokes (OpenAI, 08-09-2026): explosión CON fuerza externa suave. Buzzard: 640 000 líneas.
+      Bastounis et al. (06-10): lema 8.6, m+4 derivadas en prosa y m+5 en Lean; no afirman que el
+      teorema final ni la prosa sean falsos.
+    - Cedar (FSE 2024, tabla 1): 1673 líneas de modelo, 5714 de demostraciones, 15 693 de Rust de
+      producción (4114 del analizador sintáctico, sin modelo). 4 errores al demostrar, 21 con pruebas
+      diferenciales y de propiedades. El modelo original estaba en Dafny (Amazon Science, 2023). El
+      post de AWS de 2024 da 24 915 líneas de Rust porque incluye pruebas: se usa la tabla del paper.
+    - SymCrypt (Microsoft Research, 10-06-2025): Rust + Aeneas, que genera el modelo para Lean.
+    - Cuatro colores: anunciado el 21-06-1976, más de mil horas de cálculo, 1834 configuraciones;
+      Gonthier en Coq, 2005. Pentium: Thomas Nicely, 1994; cargo de 475 millones de dólares.
+      Kepler: 1998, doce revisores, «99 %» (2003), Annals 2005, Flyspeck 2003 a 10-08-2014.
+      Automath 1967-1968; Stanford LCF 1972; Mizar hacia 1973; Coq 1984 (Rocq desde marzo de 2025);
+      Isabelle 1986 (Harrison, Urban y Wiedijk 2014; Paulson 2025; Wikipedia para lo demás).
+    - Equational Theories Project (arXiv 2512.07087): 22 028 942 implicaciones, 4694 leyes.
+    - zlib: de Moura, 28-02-2026.
+
+  Conflicto de interés de las fuentes: de Moura dirige Lean y trabaja en AWS; Anthropic y OpenAI
+  anuncian sus propios resultados. El texto lo dice.
+
+  Figuras en public/blog/demostraciones-comprobadas-por-maquina/, generadas por
+  scripts/figures/demostraciones-comprobadas-por-maquina/make_svgs.py (el .svg y el .en.svg de cada una). El alt de cada
+  <img> es el aria-label del SVG: si cambia uno, cambia el otro. `portada` sólo es la imagen de la
+  tarjeta.
+*/}
+
+El 25 de julio de 2026 apareció en internet una refutación de la conjetura de Collatz, uno de los
+problemas abiertos más famosos de las matemáticas. No venía en un PDF, sino en un repositorio de
+código escrito en [Lean](https://lean-lang.org/), un programa que comprueba demostraciones paso a
+paso y que no acepta un «es evidente que». Lean la revisó entera y la dio por buena. Un segundo
+comprobador, escrito por otra persona en otro lenguaje, también.
+
+La refutación era falsa. No había ningún contraejemplo de Collatz, sino un fallo en Lean que permitía
+demostrar cualquier cosa, y una inteligencia artificial que había ayudado a aprovecharlo.
+
+Seis semanas después, Anthropic anunció que uno de sus modelos había escrito en Lean una demostración
+completa del último teorema de Fermat. Cuatro días más tarde, OpenAI presentó la solución de una
+versión del problema de Navier-Stokes, también acompañada de código en Lean. La garantía que ofrecían
+era la misma que había tenido la refutación de Collatz: *está comprobado en Lean*.
+
+¿Qué significa entonces esa frase? Este artículo intenta contestarla. Primero, cómo funciona un
+programa así y en qué hay que confiar para creerle. Después, de dónde viene la idea, para qué se usa
+y por qué la inteligencia artificial la ha puesto de moda. Y al final, por dónde se cuela un error en
+algo que está comprobado, que es también la explicación de lo que pasó con Collatz.
+
+## Comprobar no es demostrar
+
+Una demostración tiene dos partes con dificultades muy distintas. Encontrarla exige ideas, y puede
+costar siglos. Comprobarla, si está escrita con todos los detalles, es mecánico: cada paso se deduce
+de los anteriores por una regla conocida o no se deduce. Lo segundo lo puede hacer un ordenador.
+
+El problema es la condición. Las demostraciones que publican los matemáticos no tienen todos los
+detalles, ni deben tenerlos: están escritas para que otra persona se convenza. Para que las revise
+una máquina hay que **formalizarlas**, es decir, reescribirlas en un lenguaje preciso en el que no
+quede ningún paso implícito.
+
+Los programas que trabajan con demostraciones de este tipo se confunden a menudo, y conviene
+separarlos por lo que piden a quien los usa:
+
+- Un **solucionador** como [Z3](https://github.com/Z3Prover/z3), de Microsoft, recibe una fórmula y
+  busca él solo la respuesta. Cuando funciona es cómodo, pero sólo entiende ciertos tipos de fórmulas
+  y a veces contesta que no lo sabe.
+- Un **verificador de programas** como [Dafny](https://dafny.org/) recibe un programa junto a lo que
+  debe cumplir, y usa un solucionador para comprobar que lo cumple. Si se atasca, el programador
+  añade pistas.
+- Un **asistente de demostración** (*proof assistant*) como Lean recibe un enunciado y una
+  demostración, y comprueba que la segunda prueba el primero. Admite casi cualquier matemática, a
+  cambio de que alguien ponga la demostración.
+
+Las fronteras no son estrictas, porque Lean también incluye procedimientos que buscan. Pero la
+diferencia importa para entender el nombre de «verificación automática». Lo automático es la
+comprobación. Encontrar la demostración era, hasta hace muy poco, trabajo de personas, y ése es
+justo el reparto que la inteligencia artificial está cambiando.
+
+## Una demostración es un programa
+
+Un ejemplo pequeño enseña más que una definición. Si se suman los primeros números impares, salen
+cuadrados: 1, luego 1 + 3 = 4, luego 1 + 3 + 5 = 9. ¿Pasa siempre? En Lean, lo primero es definir la
+suma, y la definición es un programa corriente:
+
+```lean
+def sumaImpares : Nat → Nat
+  | 0     => 0
+  | n + 1 => sumaImpares n + (2 * n + 1)
+```
+
+`Nat` es el tipo de los números naturales, que en Lean empiezan en el 0. La suma de cero impares es
+0, y la de `n + 1` es la de `n` más el siguiente impar. Se puede ejecutar: los seis primeros valores
+son 0, 1, 4, 9, 16 y 25. Eso son seis casos. El teorema los cubre todos:
+
+```lean
+theorem suma_impares (n : Nat) : sumaImpares n = n * n := by
+  induction n with
+  | zero => rfl
+  | succ n hi =>
+    rw [sumaImpares, hi]
+```
+
+Lo que hay entre `theorem` y `:=` es el **enunciado**. Lo que viene detrás es la demostración, por
+inducción: se comprueba el caso 0 y después que, si la igualdad vale para `n`, también vale para
+`n + 1`. Las órdenes `induction`, `rfl` y `rw` se llaman **tácticas**, y cada una transforma lo que
+queda por demostrar en algo más sencillo. `rfl` cierra una igualdad cuyos dos lados son lo mismo al
+calcularlos. `rw` reescribe: aquí, primero con la definición de la suma y luego con `hi`, la
+hipótesis de inducción.
+
+A esta demostración le falta algo, y Lean lo dice:
+
+```text
+error: unsolved goals
+case succ
+n : Nat
+hi : sumaImpares n = n * n
+⊢ n * n + (2 * n + 1) = (n + 1) * (n + 1)
+```
+
+Es la pantalla que más mira quien trabaja con Lean. Encima del símbolo `⊢` está lo que se sabe; a su
+derecha, lo que falta. Y lo que falta es álgebra de instituto: hay que desarrollar un cuadrado. La
+táctica `grind`, que busca sola este tipo de razonamientos, lo resuelve. Con una línea más,
+`grind`, al final del último caso, Lean acepta el teorema.
+
+¿Y si el enunciado fuese falso? Al cambiar `n * n` por `n * n + n`, la misma demostración termina en
+otro mensaje: `` `grind` has failed ``. Lean no dice que el teorema sea falso. Dice que esto no lo
+demuestra, que es lo único que sabe. Los dos programas están en
+[impares.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/impares.lean) y
+[impares_incompleto.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/impares_incompleto.lean), y se pueden
+pegar en el [editor web de Lean](https://live.lean-lang.org/) sin instalar nada.
+
+### Lo que hay debajo de las tácticas
+
+Las tácticas son una comodidad. Lo que construyen por debajo es otra cosa, y se ve mejor en un
+teorema de lógica: si se cumplen `p` y `q`, entonces se cumplen `q` y `p`.
+
+```lean
+theorem conmuta (p q : Prop) : p ∧ q → q ∧ p :=
+  fun ⟨hp, hq⟩ => ⟨hq, hp⟩
+```
+
+Aquí no hay tácticas. La demostración es una función: recibe un par formado por una demostración de
+`p` y otra de `q`, y devuelve el par al revés. Eso es todo lo que hace falta para convencer a
+alguien de que «`p` y `q`» implica «`q` y `p`», y también es un programa que se podría escribir en
+cualquier lenguaje con funciones y pares.
+
+No es una casualidad, sino la idea sobre la que está construido Lean. Se llama
+[correspondencia de Curry-Howard](https://es.wikipedia.org/wiki/Correspondencia_de_Curry-Howard) y
+dice que **un enunciado es un tipo, y una demostración es un valor de ese tipo**. Igual que `7` es un
+valor de tipo `Nat`, la función de arriba es un valor de tipo `p ∧ q → q ∧ p`. Demostrar un teorema
+es escribir un programa que tenga el tipo adecuado, y comprobar la demostración es comprobar los
+tipos, algo que los compiladores hacen a diario.
+
+Por eso los errores de una demostración se parecen tanto a los de un programa. Si la función olvida
+dar la vuelta al par y devuelve `⟨hp, hq⟩`, Lean contesta como cualquier compilador:
+
+```text
+error: Application type mismatch: The argument
+  hp
+has type
+  p
+but is expected to have type
+  q
+```
+
+La demostración de los impares también es un valor así, sólo que no lo hemos escrito nosotros. Las
+tácticas lo han generado, y con la orden `#print suma_impares` Lean lo enseña: unas líneas densas que
+nadie querría redactar a mano. Se llama **término de demostración**, y es lo que de verdad se
+comprueba.
+
+## En quién hay que confiar
+
+Lean es un programa enorme. Tiene un compilador, un editor, cientos de tácticas y procedimientos de
+búsqueda como `grind`, que por dentro son complicadísimos y con seguridad tienen errores. Si para
+creer en un teorema hubiera que confiar en todo eso, no habríamos ganado gran cosa.
+
+La solución es no confiar en casi nada. Las tácticas pueden hacer lo que quieran, pero al terminar
+tienen que entregar un término de demostración completo, y ese término lo revisa una pieza aparte, el
+**núcleo** (*kernel*). El núcleo no busca ni adivina. Recibe un término y un enunciado, aplica las
+reglas de la lógica y contesta sí o no. Si `grind` se equivoca, entrega un término que no encaja y el
+núcleo lo rechaza: el resultado es un error molesto, nunca un teorema falso.
+
+<figure>
+  <img
+    src="/blog/demostraciones-comprobadas-por-maquina/zona-de-confianza.svg"
+    alt="A la izquierda, fuera de la zona de confianza, tres cajas que pueden equivocarse: una persona, una táctica y un modelo de IA. Las tres producen lo mismo, un término de demostración, que cruza la frontera hacia la derecha. Dentro de la zona de confianza sólo hay una caja, el núcleo, unos miles de líneas de código que comprueban cada paso. Del núcleo salen dos flechas: acepta, y el teorema queda demostrado con esos axiomas; o rechaza, y da igual quién lo haya escrito."
+    width="720"
+    height="226"
+  />
+  <figcaption>
+    Todo lo que está a la izquierda puede fallar sin que se acepte nada falso. Sólo hay que confiar en
+    la caja de la derecha.
+  </figcaption>
+</figure>
+
+A un sistema organizado así se le dice que cumple el **criterio de De Bruijn**, por el matemático
+holandés Nicolaas de Bruijn: las demostraciones se pueden comprobar con un programa pequeño e
+independiente del que las encontró. El núcleo de Lean tiene unos miles de líneas de C++. No es poco,
+pero se puede leer, se puede reescribir en otro lenguaje para contrastar, y es una fracción mínima
+del sistema.
+
+La consecuencia es la más importante del artículo: **da igual quién haya escrito la demostración**.
+Puede ser una profesora con treinta años de experiencia, una táctica con errores o un modelo de
+lenguaje que se inventa la mitad de lo que dice. El núcleo no pregunta por el autor. Guárdate esta
+idea, porque explica casi todo lo que ha pasado en los últimos años.
+
+Y queda una pregunta: demostrado, ¿a partir de qué? Toda demostración se apoya en **axiomas**,
+afirmaciones que se aceptan sin prueba. Lean permite ver cuáles:
+
+```lean
+#print axioms suma_impares
+-- 'suma_impares' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Esos tres son los habituales de Lean. Dicen que dos proposiciones equivalentes son iguales, que se
+puede elegir un elemento de cualquier conjunto no vacío y que se pueden identificar entre sí los
+elementos relacionados de un conjunto. Casi todo lo que se demuestra en Lean se apoya en ellos, y
+aparecen hasta en un teorema tan modesto como éste porque `grind` los utiliza. Más adelante veremos qué
+pasa cuando en la lista sale otro nombre.
+
+## De dónde viene la idea
+
+La historia de estos programas se puede contar como una lista de sistemas. Se entiende mejor como una
+serie de desconfianzas: cada vez que alguien dejó de fiarse de una forma de comprobar, los
+asistentes de demostración ganaron un motivo.
+
+El origen es anterior a todas ellas. En 1967, De Bruijn empezó a diseñar en Eindhoven
+[Automath](https://en.wikipedia.org/wiki/Automath), un lenguaje para escribir matemáticas completas
+de modo que un ordenador las revisara. En 1972, en Stanford, Robin Milner construyó
+[LCF](https://en.wikipedia.org/wiki/Logic_for_Computable_Functions) (*Logic for Computable
+Functions*, una lógica para razonar sobre programas), y al rehacerlo en Edimburgo tuvo la idea que
+usan casi todos sus descendientes: que «teorema» fuese un tipo de datos cuyos valores sólo pueden
+crear unas pocas funciones de confianza, las reglas de la lógica. Para programar encima inventó ML,
+un lenguaje del que descienden OCaml y buena parte de los lenguajes funcionales. Hacia 1973 empezó en
+Polonia [Mizar](https://en.wikipedia.org/wiki/Mizar_system), pensado para matemáticos.
+
+### Desconfiar de los ordenadores
+
+En junio de 1976, Kenneth Appel y Wolfgang Haken anunciaron que cuatro colores bastan para colorear
+cualquier mapa sin que dos países vecinos compartan color. El problema llevaba abierto desde 1852. Su
+demostración reducía todos los mapas posibles a 1834 configuraciones y las revisaba una por una con
+un ordenador, durante más de mil horas de cálculo. Ninguna persona podía repetir aquello a mano, y
+muchos matemáticos no supieron si llamarlo demostración: había que fiarse de un programa escrito a
+propósito para ese problema.
+
+La respuesta llegó en 2005, y no consistió en prescindir del ordenador. Georges Gonthier, de Microsoft
+Research, formalizó la demostración entera en [Coq](https://rocq-prover.org/), un asistente que se
+desarrolla en Francia desde 1984 y que en 2025 pasó a llamarse Rocq. Seguía habiendo un cálculo
+enorme, pero el programa que lo hacía estaba demostrado, y lo único en lo que había que confiar era
+el núcleo de Coq, que sirve para cualquier teorema y que mucha gente había examinado.
+
+### Desconfiar del hardware
+
+En 1994, Thomas Nicely, profesor de matemáticas en Virginia, descubrió que el procesador Pentium
+dividía mal algunos números. El error estaba en una tabla del circuito de división y aparecía muy de
+vez en cuando, así que las pruebas de Intel no lo habían visto. Cambiar los chips le costó a la empresa un
+cargo de 475 millones de dólares. Intel empezó después a verificar formalmente partes de sus
+procesadores. Era el argumento económico que faltaba: hay
+errores que ninguna batería de pruebas encuentra y que salen más caros que una demostración.
+
+### Desconfiar de los revisores
+
+En 1998, Thomas Hales anunció la demostración de la conjetura de Kepler: la forma más densa de
+apilar esferas iguales es la de las naranjas en una frutería. Eran cientos de páginas y muchos
+cálculos por ordenador. La revista *Annals of Mathematics* puso a doce revisores a leerla. En 2003,
+después de años de trabajo, contestaron que estaban seguros al 99 %, pero que no podían certificar
+todos los cálculos. Se publicó en 2005.
+
+Hales no se conformó con ese 1 %. En 2003 puso en marcha
+[Flyspeck](https://arxiv.org/abs/1501.02155), un proyecto para formalizar la demostración en dos
+asistentes, [HOL Light](https://hol-light.github.io/) e [Isabelle](https://isabelle.in.tum.de/), ambos de la familia de LCF.
+Terminó el 10 de agosto de 2014. Según el propio Hales, costó unos veinte años de trabajo de una
+persona, repartidos entre un equipo de más de veinte, y unas 500 000 líneas. Quédate con esas dos
+cifras.
+
+### Lean
+
+Lean es de la generación siguiente. Lo empezó en 2013 Leonardo de Moura en Microsoft Research, donde
+antes había creado Z3 junto a Nikolaj Bjørner, y su fundamento lógico es muy parecido al de Coq. Dos
+decisiones explican que hoy sea el más popular entre los matemáticos. Una es técnica: desde la
+versión 4, publicada en 2023, Lean es también un lenguaje de programación completo, y casi todo Lean
+está escrito en Lean, así que cualquiera puede ampliarlo. La otra es
+[mathlib](https://github.com/leanprover-community/mathlib4), una biblioteca común que empezó en 2017
+y en la que cada teorema nuevo puede apoyarse en los anteriores. Tiene ya casi 300 000 teoremas y dos
+millones y medio de líneas, de más de setecientos colaboradores.
+
+<figure>
+  <img
+    src="/blog/demostraciones-comprobadas-por-maquina/linea-de-tiempo.svg"
+    alt="Línea de tiempo de 1965 a 2026. Arriba, las tres desconfianzas. En las demostraciones por ordenador: los cuatro colores, demostrado en 1976 y comprobado en Coq en 2005. En el hardware: el fallo de división del Pentium, en 1994. En los revisores humanos: la conjetura de Kepler, demostrada en 1998 y comprobada en 2014. Abajo, los sistemas: Automath en 1967, LCF en 1972, Mizar en 1973, Coq en 1984, Isabelle en 1986, Lean en 2013 y mathlib en 2017."
+    width="760"
+    height="264"
+  />
+  <figcaption>
+    Entre la demostración y su comprobación pasaron 29 años con los cuatro colores y 16 con Kepler.
+  </figcaption>
+</figure>
+
+## Para qué se usa
+
+### Matemáticas entre desconocidos
+
+El uso que da nombre a estos programas es asegurarse de que un teorema difícil es cierto. Pero para
+muchos matemáticos el atractivo es otro: si el núcleo comprueba cada aportación, se puede colaborar
+con gente a la que no se conoce de nada. En una colaboración normal hay que fiarse de cada coautor o
+revisar su parte. En Lean, no.
+
+El ejemplo más claro es el [Equational Theories Project](https://arxiv.org/abs/2512.07087), que
+Terence Tao propuso en 2024. Tomaron las 4694 leyes algebraicas más sencillas que se pueden escribir
+con una operación, como la conmutativa, y se preguntaron cuáles implican cuáles. Son 22 028 942
+preguntas. Las contestaron todas entre aficionados, profesionales y programas de búsqueda, y cada
+respuesta entró en el resultado sólo cuando Lean la aceptó.
+
+### Software: el modelo y el código
+
+Un programa también es un objeto matemático, así que se pueden demostrar cosas sobre él. Hay
+ejemplos notables hechos con otros asistentes, como el compilador de C
+[CompCert](https://compcert.org/), en Coq, o el núcleo de sistema operativo
+[seL4](https://sel4.systems/), en Isabelle. En Lean, el caso industrial mejor documentado es
+[Cedar](https://arxiv.org/abs/2407.01688), y merece la pena mirarlo despacio porque enseña qué se
+demuestra y qué no.
+
+Cedar es un lenguaje de Amazon Web Services (AWS, su división de servicios en la nube) para escribir
+permisos: quién puede ver o modificar qué. Un error ahí deja pasar a quien no debe. El equipo
+escribió primero un **modelo**, una versión de Cedar corta y clara, sin optimizar. Al principio lo
+hizo en Dafny y después lo pasó a Lean. Sobre ese modelo ha demostrado propiedades como que una regla
+que prohíbe siempre gana a una que permite, sean cuales sean las demás reglas.
+
+Pero el modelo no es lo que se ejecuta. El producto está escrito en Rust y es casi diez veces más
+largo. ¿Cómo se sabe que hace lo mismo? No está demostrado: se comprueba con **pruebas
+diferenciales**, que generan millones de peticiones al azar, se las dan a las dos versiones y
+comparan las respuestas.
+
+<figure>
+  <img
+    src="/blog/demostraciones-comprobadas-por-maquina/cedar.svg"
+    alt="Tres cajas en fila. A la izquierda, las propiedades, como que una prohibición siempre gana a un permiso. En el centro, el modelo de Cedar escrito en Lean, de 1673 líneas. A la derecha, el código de producción en Rust, de 15 693 líneas. Entre las propiedades y el modelo hay una línea continua: está demostrado, para cualquier entrada. Entre el modelo y el código hay una línea discontinua: se comparan con millones de entradas aleatorias, y coincidir en todas no es una demostración."
+    width="760"
+    height="136"
+  />
+  <figcaption>
+    Lo que Lean garantiza llega hasta el modelo. El último tramo, hasta el código que se ejecuta, se
+    apoya en pruebas.
+  </figcaption>
+</figure>
+
+Eso es lo que significa que «Cedar está verificado en Lean». No es un reproche: los autores lo
+explican con claridad y el método funciona. Al intentar las demostraciones
+encontraron cuatro errores, uno de ellos un caso en el que el validador no terminaba nunca y que las
+pruebas aleatorias no habían detectado. Las pruebas, por su parte, encontraron otros 21: uno en una
+biblioteca ajena que leía mal las direcciones IP, y varios en el analizador sintáctico, la parte que
+lee el texto de las reglas y que el modelo ni siquiera incluye. Cada método ve lo que el otro no
+puede.
+
+La distancia entre modelo y código se puede reducir. [Aeneas](https://github.com/AeneasVerif/aeneas)
+es una herramienta que traduce código de Rust a un modelo para asistentes como Lean, de manera que se
+demuestra sobre el programa real y no sobre uno escrito aparte. Microsoft la está usando para reescribir en Rust
+partes de [SymCrypt](https://www.microsoft.com/en-us/research/blog/rewriting-symcrypt-in-rust-to-modernize-microsofts-cryptographic-library/),
+la biblioteca de criptografía de Windows. Aun así hay que confiar en el traductor, en el compilador
+de Rust y en el procesador. Lo que se consigue no es eliminar la confianza, sino elegir dónde
+ponerla.
+
+## Por qué ahora
+
+Con todas esas ventajas, los asistentes de demostración fueron durante décadas una herramienta de
+minorías. El motivo es el precio. Formalizar una demostración costaba mucho más que escribirla, y el
+resultado solía confirmar lo que ya se daba por cierto. Los modelos de lenguaje han cambiado esa
+cuenta en las dos direcciones.
+
+### La IA necesita un comprobador
+
+Un modelo de lenguaje escribe demostraciones convincentes con la misma soltura cuando son correctas
+que cuando no lo son, y encontrar el error en la página 40 lleva horas a un especialista. Es el peor
+colaborador posible para un sistema basado en la confianza. Y encaja a la perfección con un núcleo,
+que no la necesita: el modelo propone, Lean rechaza, el modelo lee el error y lo intenta otra vez.
+No importa cuántas veces falle, sólo que acierte una.
+
+Ese ciclo sirve además para entrenar. Un comprobador que contesta «sí» o «no» sin intervención humana
+es una fuente inagotable de ejercicios corregidos, y con ellos se han entrenado sistemas que resuelven
+problemas de olimpiada. Las dos caras de esa moneda, lo que un comprobador permite y cómo aprende un
+modelo a engañarlo, las cuento en
+[otro artículo](/blog/verificadores).
+
+### El comprobador necesita a la IA
+
+La otra dirección es la que ha llenado los titulares. Si el cuello de botella era el trabajo de
+traducir matemáticas a Lean, un modelo que traduce lo elimina. A eso se le llama
+**autoformalización**.
+
+El 4 de septiembre de 2026, Anthropic anunció una demostración completa en Lean del
+[último teorema de Fermat](https://www.anthropic.com/research/formalizing-fermats-last-theorem), que
+dice que $a^n + b^n = c^n$ no tiene soluciones enteras positivas cuando $n$ es mayor que 2. La
+escribieron decenas de agentes en 11 días, a partir de la demostración de Andrew Wiles y del trabajo
+previo de varios proyectos humanos. Son 13 millones de líneas, cinco veces mathlib. Compáralo con las
+dos cifras de Kepler: veinte años-persona y medio millón de líneas.
+
+Kevin Buzzard, matemático del Imperial College de Londres, dirige un proyecto de cinco años con ese
+mismo objetivo. Compiló el código de Anthropic, lo comprobó y
+[escribió](https://xenaproject.wordpress.com/2026/09/04/flt-anthropic-has-beaten-me-to-it/) que está
+bien. También escribió que, matemáticamente, no dice prácticamente nada: ya estaba seguro al 99,9 %
+de que la demostración de Wiles era correcta, y ésta la sigue paso a paso. Lo que sí
+demuestra, según él, es que ya se pueden formalizar miles de páginas de matemáticas de principio a
+fin. Y añade una carencia: su proyecto quería producir un documento que la gente pudiera explorar
+para entender la demostración moderna. El de Anthropic no lo intenta. Su propia documentación
+advierte de que está escrito para comprobarse, no para leerse.
+
+### El código que nadie revisa
+
+El tercer motivo es el software. Los modelos escriben cada vez más código, más deprisa de lo que
+nadie puede leerlo. De Moura defiende que la salida es
+[pedirles también la demostración](https://leodemoura.github.io/blog/2026-2-28-when-ai-writes-the-worlds-software-who-verifies-it/)
+de que hace lo que debe: leer una especificación corta en lugar de miles de líneas. Cuenta como
+ejemplo un experimento en el que Claude, el modelo de Anthropic, reescribió en Lean zlib, una
+biblioteca de compresión que está en casi todos los ordenadores, y demostró que descomprimir lo
+comprimido devuelve siempre los datos originales.
+
+Es un argumento serio, y viene de una parte interesada: De Moura dirige el desarrollo de Lean. Lo
+mismo vale para casi todo lo que se cita en esta sección, donde cada empresa anuncia sus propios
+resultados. El propio De Moura reconoce que zlib es un caso favorable, con un algoritmo secuencial y
+una especificación clara, y que hay un trecho largo hasta un sistema completo. Cuánto de ese
+trecho saben recorrer hoy los modelos lo miden los bancos de pruebas de código verificado, que
+repaso en [el artículo sobre la IA y el problema de la parada](/blog/ia-y-problema-de-la-parada).
+
+## Cuatro grietas
+
+Volvamos a la frase del principio. Que algo esté «comprobado en Lean» garantiza que **un enunciado
+formal se deduce de unos axiomas, según un núcleo concreto**. Es mucho. Y cada una de esas palabras
+deja un hueco por el que se puede colar un error. El recorrido que sigue se apoya en las preguntas
+que propone el propio Buzzard para juzgar un repositorio de Lean, sobre todo si lo ha escrito una IA.
+
+<figure>
+  <img
+    src="/blog/demostraciones-comprobadas-por-maquina/grietas.svg"
+    alt="El camino desde lo que se quiere demostrar hasta la palabra aceptado, en cuatro cajas: la idea en prosa, el enunciado en Lean, la demostración en Lean y el núcleo, que acepta. Debajo, en rojo, dónde puede fallar cada tramo. Entre la idea y el enunciado, la grieta 1: el enunciado dice otra cosa. En la demostración, la grieta 2: atajos como sorry, axiomas añadidos o native_decide. En el núcleo, la grieta 3: un fallo de programación. Y una línea discontinua une la demostración en Lean con el artículo en prosa, la grieta 4: el texto puede decir algo que Lean no ha comprobado."
+    width="740"
+    height="268"
+  />
+  <figcaption>
+    De las cuatro grietas, sólo la tercera es un fallo de Lean. Las otras están en lo que se le pide,
+    en cómo se le contesta y en lo que se cuenta después.
+  </figcaption>
+</figure>
+
+### 1. El enunciado dice otra cosa
+
+Éste es un ejemplo de Buzzard, traducido a Lean sin mathlib:
+
+```lean
+def Fermat : Prop :=
+  ∀ a b c n : Nat, n ≥ 3 → a ^ n + b ^ n ≠ c ^ n
+```
+
+Parece el último teorema de Fermat. Es falso, y [se demuestra en una línea](/blog/demostraciones-comprobadas-por-maquina/ejemplos/fermat.lean):
+en Lean los naturales incluyen el cero, y $0^3 + 0^3 = 0^3$. Falta exigir que los tres números sean
+positivos. Aquí el error se descubre pronto, porque nadie conseguirá demostrar un enunciado falso. El
+caso peligroso es el contrario: un enunciado verdadero, demostrable y que no dice lo que creemos.
+
+Con el software pasa constantemente. Supongamos que pedimos una función que ordene una lista y una
+demostración de que el resultado está ordenado:
+
+```lean
+def ordenar (_ : List Nat) : List Nat := []
+
+theorem ordenar_ordena (l : List Nat) : (ordenar l).Pairwise (· ≤ ·) := by
+  simp [ordenar]
+```
+
+Lean lo acepta sin una advertencia. La función devuelve siempre la lista vacía, y una lista vacía está
+ordenada. La especificación olvidaba la otra mitad: que el resultado tenga los mismos elementos que
+la entrada. Al añadirla, la función tramposa deja de colar, y Lean pide demostrar que `l = []`, algo
+imposible para una lista cualquiera ([ordenar.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/ordenar.lean)).
+
+En un ejemplo de tres líneas se ve. En matemáticas de investigación, entender un enunciado puede
+exigir leer miles de líneas de definiciones. Y a veces la distancia está a la vista y nadie la mira:
+en octubre de 2026, OpenAI publicó 722 artículos de matemáticas, 290 de ellos con código en Lean, y
+Buzzard cuenta que en unos 38 ese código ni siquiera enuncia el teorema principal, sólo algún
+resultado intermedio. OpenAI no había afirmado lo contrario. Pero quien lea «viene con código en Lean» entenderá
+otra cosa.
+
+Contra esta grieta no hay herramienta, porque Lean no puede saber qué querías decir. **El enunciado lo
+tiene que leer una persona.** La ventaja es que suele ser mucho más corto que la demostración.
+
+### 2. Los atajos
+
+Lean permite dejar una demostración a medias con la palabra `sorry`, y es muy útil mientras se
+trabaja. El teorema compila, con una advertencia, y se puede seguir con lo demás:
+
+```lean
+theorem todo_es_cero (n : Nat) : n = 0 := by
+  sorry
+```
+
+También permite declarar axiomas propios, y delegar un cálculo largo en el código compilado, que es
+mucho más rápido que el núcleo, con la táctica `native_decide`. Esta última obliga a fiarse del
+compilador y de todo lo que se haya enlazado con él. Se puede abusar de ella en pocas líneas:
+
+```lean
+def siempreSi (_ : Nat) : Bool := true
+
+@[implemented_by siempreSi]
+def esPar (n : Nat) : Bool := n % 2 == 0
+
+theorem tres_es_par : esPar 3 = true := by native_decide
+theorem tres_no_es_par : esPar 3 = false := by decide
+
+theorem absurdo : 0 = 1 := by
+  have h := tres_es_par
+  rw [tres_no_es_par] at h
+  contradiction
+```
+
+La línea que empieza por `@` le dice al compilador que, al ejecutar `esPar`, use en su lugar
+`siempreSi`. El núcleo lee la definición auténtica y demuestra que 3 no es par; el código compilado
+contesta que sí lo es, y `native_decide` le cree. Con las dos cosas a la vez se demuestra cualquier
+disparate. Este programa compila en la versión 4.37.1 sin errores ni advertencias.
+
+No es un fallo, porque queda registrado. Basta con preguntar por los axiomas:
+
+```text
+'todo_es_cero' depends on axioms: [sorryAx]
+'absurdo' depends on axioms: [tres_es_par._native.native_decide.ax_1_1]
+```
+
+Cada atajo aparece en la lista con su nombre. Si `#print axioms` enseña algo distinto de los tres
+axiomas habituales, el teorema depende de eso ([atajos.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/atajos.lean)).
+
+El problema es que la propia orden se ejecuta dentro de un proyecto que no ha escrito uno mismo, y
+en Lean un proyecto puede redefinir casi todo, desde la notación hasta el significado de un símbolo.
+Para código en el que no se confía, la
+[documentación de Lean](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) recomienda
+`comparator`, una herramienta que recibe el enunciado en un fichero limpio, comprueba que el teorema
+demostrado es exactamente ése y que sólo usa los axiomas permitidos. Y en ese grupo de código poco
+fiable incluye, de forma explícita, el que ha generado una IA y no ha revisado nadie.
+
+### 3. El núcleo
+
+Llegamos a Collatz. El repositorio no tenía ningún `sorry`, ni un axioma de más. Lo que tenía era una
+definición construida para tropezar con un fallo del núcleo.
+
+Lean permite definir tipos de datos a partir de otros, anidados unos dentro de otros, y el núcleo los
+transforma en una versión auxiliar más simple antes de revisarlos. En esa transformación, algunos
+parámetros que no se usaban desaparecían **sin que se hubiese comprobado su tipo**. Por ahí cabía un
+término mal formado, y con uno basta para demostrar una falsedad. De una falsedad se deduce cualquier
+cosa: Collatz era sólo la más vistosa.
+
+Lo publicó Ramana Kumar, investigador en verificación formal, y no pretendía engañar a nadie. Tres
+días después, Kiran Gopinathan redujo el ejemplo a una demostración corta de `False` y avisó al
+equipo de Lean, que tuvo un arreglo en una hora. ¿Y el segundo comprobador, [nanoda](https://github.com/ammkrn/nanoda_lib)? Está escrito en
+Rust por otra persona y no tenía ese fallo. Tenía otro, sin relación, ya corregido una semana antes,
+y la demostración pasó por una versión antigua que aún lo conservaba. Hicieron falta dos errores
+distintos en dos programas distintos, y alguien, ayudado por una IA, que los encajara. Tampoco habría
+bastado `comparator`: las notas de la versión corregida advierten de que el fallo se podía aprovechar
+también con él.
+
+Lo que siguió fue una cacería. Durante tres semanas, Daniel Selsam, de OpenAI, apuntó modelos internos
+de la empresa contra Lean, y encontraron [cuatro fallos más](https://leodemoura.github.io/blog/2026-8-24-postmortem-for-the-kernel-soundness-bug-hunt/)
+en el núcleo con los que se podía demostrar una falsedad, y otros dos fuera de él. Uno de estos últimos
+estaba en GMP (*GNU Multiple Precision*), una biblioteca de aritmética con números enormes de la que
+Lean distribuía una versión vieja. Todos se corrigieron, y mathlib se volvió a comprobar entera con el núcleo
+reparado.
+
+Caben dos lecturas, y las dos son razonables. La tranquilizadora: los fallos los encontraron
+investigadores que los buscaban, exigían construir algo muy retorcido a propósito y mathlib superó la
+nueva comprobación. La inquietante es que «un programa
+pequeño y revisado» no significa «sin errores». El propio Hales encontró en 2003 uno en el núcleo de
+HOL Light, que tenía unos cientos de líneas. Y un sistema que
+se diseñó contra despistes humanos se enfrenta ahora a modelos entrenados para que les digan que sí.
+
+### 4. La traducción
+
+La cuarta grieta no está en Lean, sino en lo que se cuenta de él. El 8 de septiembre de 2026, OpenAI
+anunció que las ecuaciones de Navier-Stokes, que describen el movimiento de los fluidos, pueden dejar
+de tener una solución regular en tiempo finito cuando se empuja el fluido con cierta fuerza externa.
+El caso sin fuerza es otra pregunta. Publicó un artículo en prosa y
+640 000 líneas de Lean. Las líneas las han aceptado más de una docena de comprobadores.
+
+Un mes después, tres matemáticos de Londres y Cambridge
+[compararon los dos textos](https://arxiv.org/abs/2610.08144). No cuentan la misma demostración. Por
+ejemplo, un lema del artículo acota cierta cantidad usando cuatro derivadas adicionales, y su supuesta
+versión en Lean necesita cinco: es una afirmación más débil. Los autores insisten en lo que no dicen. No
+afirman que el teorema sea falso ni que el artículo esté mal, sino que **el visto bueno de Lean no se
+extiende al texto en prosa**. Lean ha comprobado su versión. La otra, la que leen las personas, sigue
+necesitando revisores.
+
+Es la misma distancia que había entre el modelo de Cedar y su código en Rust. Siempre que haya dos
+versiones, una comprobada y otra que se usa, conviene preguntar qué las une.
+
+## Lo que seguirá costando
+
+Unas grietas se estrechan con ingeniería. Hay otros límites que no dependen de ella.
+
+**Decir lo que se quiere.** Si las demostraciones se abaratan, el trabajo se traslada a la
+especificación. Para un algoritmo de compresión cabe en una línea. ¿Cuál es la de un navegador, o la
+de una aplicación de citas médicas? La mayoría del software no tiene una descripción exacta de lo que
+debe hacer, y escribirla es a menudo la parte difícil del encargo.
+
+**Mantener lo que nadie lee.** Las demostraciones formales son código y envejecen como el código:
+cambia una definición y se rompen las que dependían de ella. Mathlib lo resuelve con revisión humana,
+y sus responsables son reacios a admitir aportaciones generadas por IA, porque lo escaso no son las
+demostraciones sino las personas que las revisan. Un proyecto de 13 millones de líneas con nombres
+puestos por una máquina es, por ahora, un objeto que se comprueba y se archiva.
+
+**Entender.** Una demostración no sólo certifica que algo es cierto: explica por qué, y de esa
+explicación salen las ideas siguientes. Un término que el núcleo acepta puede no explicar nada.
+Buzzard lo resume al decir que la formalización de Fermat no añade matemáticas nuevas.
+
+**Los límites de la lógica.** Ningún procedimiento decide si un enunciado cualquiera se puede
+demostrar; es pariente cercano del [problema de la parada](/blog/problema-de-la-parada). Y por el
+segundo teorema de incompletitud de Gödel, un sistema como Lean no puede demostrar su propia
+consistencia, es decir, que nunca llegará a una contradicción, si no es suponiendo algo más fuerte.
+Se puede desplazar la confianza a un lugar más cómodo. Eliminarla, no.
+
+## Hacia dónde va
+
+Conviene separar lo que ya existe de lo que se promete.
+
+Ya existe la respuesta de ingeniería al verano de 2026. Desde la versión 4.35, de octubre,
+[Lean incluye varios núcleos](https://leodemoura.github.io/blog/2026-10-15-lean-now-ships-with-verified-kernels/),
+y la orden `lake check --paranoid` pasa un proyecto por todos. Uno de ellos, `con-leche`, tiene además
+una demostración de que nunca aceptará una contradicción, siempre que la teoría de conjuntos no la
+tenga y que el compilador y la máquina funcionen bien. Lo escribió Claude, con supervisión de Joachim
+Breitner, del equipo de Lean. Otro, `con-ron`, es su traducción a Rust, para que un fallo del
+compilador de Lean no afecte a los dos. Un error tendría que engañarlos a todos a la vez, y el caso
+Collatz enseñó que eso es difícil, aunque no imposible.
+
+Hales pone el contrapunto. Pregunta quién asegura que una IA que repasó el núcleo en busca de fallos
+informó de todos los que vio, y advierte de que buena parte del trabajo sobre los cimientos de Lean
+se está delegando en modelos. Le parece peligroso si no lo auditan personas.
+
+En el terreno de las promesas hay de todo. Hay proyectos para traducir a código todas las matemáticas
+conocidas, y se habla de bibliotecas de miles de millones de líneas, un tamaño para el que las propias
+herramientas de Lean no están preparadas, según sus autores. Buzzard espera que la revisión de artículos
+sea mucho menos penosa cuando la parte mecánica la haga una máquina. En software, la apuesta es que un
+programa crítico se entregue algún día con su demostración, igual que hoy se entrega con sus pruebas.
+
+Mi impresión es que lo primero que cambiará no son los teoremas sino los hábitos. Cuando comprobar una
+demostración cuesta poco, lo valioso pasa a ser enunciarla bien y saber leerla.
+
+## Qué te llevas
+
+Si te llevas una sola cosa, que sea ésta: **Lean garantiza que un enunciado formal se deduce de unos
+axiomas, y no opina sobre nada más.** No sabe si el enunciado es el que querías, ni si el artículo o
+el programa que lo acompaña dicen lo mismo. Dentro de ese perímetro es más de fiar que cualquier
+revisor. Fuera, no ha mirado.
+
+| cuando leas «comprobado en Lean», pregunta… | por qué |
+|---|---|
+| ¿qué dice exactamente el enunciado, y quién lo ha leído? | una función que devuelve siempre la lista vacía «ordena» |
+| ¿qué axiomas usa? | `sorry` y `native_decide` dejan rastro en `#print axioms` |
+| ¿con qué núcleos se ha comprobado, y en qué versión? | la refutación de Collatz pasó por dos, uno de ellos anticuado |
+| ¿qué une lo comprobado con lo que se usa? | en Cedar, pruebas aleatorias; en Navier-Stokes, una traducción que no es fiel |
+| ¿quién lo anuncia? | casi siempre, quien lo ha hecho |
+
+Y si quieres llevarte algo práctico:
+
+**Para probarlo**, el juego de los números naturales, enlazado al pie, enseña las tácticas básicas en
+una tarde y en el navegador.
+
+**Para usarlo en un proyecto**, empieza como Cedar: un modelo pequeño de la parte que no puede fallar,
+dos o tres propiedades demostradas y pruebas diferenciales contra el código real. Los errores
+aparecen ya al escribir el modelo.
+
+**Para usarlo con una IA**, escribe tú el enunciado, o al menos léelo palabra por palabra, y deja que
+el modelo se ocupe de lo demás. Es el único reparto en el que da igual que se equivoque.

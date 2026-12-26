@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 136" width="760" height="136" role="img"
+ aria-label="Tres cajas en fila. A la izquierda, las propiedades, como que una prohibición siempre gana a un permiso. En el centro, el modelo de Cedar escrito en Lean, de 1673 líneas. A la derecha, el código de producción en Rust, de 15 693 líneas. Entre las propiedades y el modelo hay una línea continua: está demostrado, para cualquier entrada. Entre el modelo y el código hay una línea discontinua: se comparan con millones de entradas aleatorias, y coincidir en todas no es una demostración.">
+<style>
+  text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #bbcabf; }
+  .bx { fill: none; stroke: #86948a; stroke-width: 1; }
+  .bx.m { stroke: #4edea3; fill: rgba(78,222,163,0.08); }
+  .bx.w { stroke: #e8a24c; fill: rgba(232,162,76,0.10); }
+  .bx.x { stroke: #ffb4ab; fill: rgba(255,180,171,0.10); }
+  .bx.g { stroke: #3b3b3e; }
+  .bx.d { stroke: #86948a; stroke-dasharray: 3 3; }
+  .bx.o { fill: #131315; }
+  .lb { font-size: 12px; font-weight: 600; text-anchor: middle; }
+  .sb { font-size: 10.5px; fill: #86948a; text-anchor: middle; }
+  .tx { font-size: 11px; }
+  .hd { font-size: 10px; fill: #86948a; letter-spacing: 0.1em; }
+  .m { fill: #4edea3; }
+  .w { fill: #e8a24c; }
+  .x { fill: #ffb4ab; }
+  .ln { fill: none; stroke: #86948a; stroke-width: 1.2; }
+  .ln.m { stroke: #4edea3; }
+  .ln.w { stroke: #e8a24c; }
+  .ln.x { stroke: #ffb4ab; }
+  .ar { fill: none; stroke: #86948a; stroke-width: 1.2; marker-end: url(#a); }
+  .ar.m { stroke: #4edea3; marker-end: url(#am); }
+  .ar.w { stroke: #e8a24c; marker-end: url(#aw); }
+  .ar.x { stroke: #ffb4ab; marker-end: url(#ax); }
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#86948a"/></marker><marker id="am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#4edea3"/></marker><marker id="aw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#e8a24c"/></marker><marker id="ax" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.5 L7.5,4 L0,7.5 z" fill="#ffb4ab"/></marker></defs>
+<rect class="bx m" x="16.0" y="46.0" width="170.0" height="60.0" rx="6"/>
+<text class="lb m" x="101.0" y="74.0">Propiedades</text>
+<text class="sb" x="101.0" y="88.0">prohibir gana a permitir</text>
+<rect class="bx m" x="310.0" y="46.0" width="140.0" height="60.0" rx="6"/>
+<text class="lb m" x="380.0" y="74.0">Modelo en Lean</text>
+<text class="sb" x="380.0" y="88.0">1673 líneas</text>
+<rect class="bx w" x="594.0" y="46.0" width="150.0" height="60.0" rx="6"/>
+<text class="lb w" x="669.0" y="74.0">Código en Rust</text>
+<text class="sb" x="669.0" y="88.0">15 693 líneas</text>
+<path class="ln m" d="M188.0,76.0 L308.0,76.0"/>
+<text class="hd m" x="248.0" y="66.0" style="text-anchor:middle">DEMOSTRADO</text>
+<text class="sb" x="248.0" y="94.0">para cualquier</text>
+<text class="sb" x="248.0" y="108.0">entrada</text>
+<path class="ln w" d="M452,76 L592,76" style="stroke-dasharray:5 5"/>
+<text class="hd w" x="522.0" y="66.0" style="text-anchor:middle">PROBADO</text>
+<text class="sb" x="522.0" y="94.0">con millones de</text>
+<text class="sb" x="522.0" y="108.0">entradas aleatorias</text>
+</svg>
