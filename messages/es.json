@@ -1058,7 +1058,8 @@
       "rendimiento": "Rendimiento",
       "seguridad": "Seguridad",
       "sql": "SQL",
-      "tokenizacion": "Tokenización"
+      "tokenizacion": "Tokenización",
+      "verificacion": "Verificación formal"
     },
     "filters": {
       "label": "Filtrar artículos",
