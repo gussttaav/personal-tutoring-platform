@@ -1,9 +1,9 @@
 ---
-slug: comprobado-en-lean
-title: "“Checked in Lean”: what it guarantees and what it doesn't"
+slug: demostraciones-comprobadas-por-maquina
+title: "Machine-checked proofs: what they guarantee and what they don't"
 date: "2026-12-26"
 minutes: 24
-summary: "In July 2026, Lean accepted a false disproof of the Collatz conjecture. How a proof assistant works, why you only need to trust one small program, the three kinds of distrust the idea grew out of, what it's used for in mathematics and software, why AI has made it fashionable, and the four cracks through which an error can slip into something “checked in Lean”."
+summary: "In July 2026, Lean, a program that checks proofs, accepted a false disproof of the Collatz conjecture. How a proof assistant works, why you only need to trust one small program, the three kinds of distrust the idea grew out of, what it's used for in mathematics and software, why AI has made it fashionable, and the four cracks through which an error can slip into something that has already been checked."
 draft: false
 reading:
   - kind: blog
@@ -70,22 +70,22 @@ reading:
     url: "https://adam.math.hhu.de/#/g/leanprover-community/nng4"
     note: "Prove from scratch that 2 + 2 = 4, and everything that follows, in the browser with nothing to install. The best way to understand what a tactic is."
 areas: ["matematicas", "programacion"]
-cover: "/blog/comprobado-en-lean/portada.en.svg"
+cover: "/blog/demostraciones-comprobadas-por-maquina/portada.en.svg"
 tags: ["verificacion", "lenguajes", "llm"]
 aiImages: true
 ---
 
 {/*
-  BLOG-31: "Checked in Lean": what it guarantees and what it doesn't.
+  BLOG-31: Machine-checked proofs: what they guarantee and what they don't.
 
-  English version of content/blog/es/comprobado-en-lean.mdx. The sources behind every figure are
+  English version of content/blog/es/demostraciones-comprobadas-por-maquina.mdx. The sources behind every figure are
   listed in that file's header comment.
 
   The Lean examples were run with Lean 4.37.1, without mathlib. The files, with English identifiers,
-  are in public/blog/comprobado-en-lean/ejemplos/en/. Error messages are verbatim, minus the path.
+  are in public/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/. Error messages are verbatim, minus the path.
 
   The alt of each <img> is the English aria-label written by
-  scripts/figures/comprobado-en-lean/make_svgs.py: change one, change the other.
+  scripts/figures/demostraciones-comprobadas-por-maquina/make_svgs.py: change one, change the other.
 */}
 
 On 25 July 2026, a disproof of the Collatz conjecture, one of the most famous open problems in
@@ -184,8 +184,8 @@ Add one more line, `grind`, at the end of the last case, and Lean accepts the th
 And if the statement were false? Change `n * n` to `n * n + n`, and the same proof ends with a
 different message: `` `grind` has failed ``. Lean doesn't say the theorem is false. It says that this
 doesn't prove it, which is all it knows. Both programs are available, as
-[impares.lean](/blog/comprobado-en-lean/ejemplos/en/impares.lean) and
-[impares_incompleto.lean](/blog/comprobado-en-lean/ejemplos/en/impares_incompleto.lean), and you can
+[impares.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/impares.lean) and
+[impares_incompleto.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/impares_incompleto.lean), and you can
 paste them into the [Lean web editor](https://live.lean-lang.org/) without installing anything.
 
 ### What's underneath the tactics
@@ -240,7 +240,7 @@ doesn't fit and the kernel rejects it. You end up with an annoying error, never 
 
 <figure>
   <img
-    src="/blog/comprobado-en-lean/zona-de-confianza.en.svg"
+    src="/blog/demostraciones-comprobadas-por-maquina/zona-de-confianza.en.svg"
     alt="On the left, outside the trusted zone, three boxes that can be wrong: a person, a tactic and an AI model. All three produce the same thing, a proof term, which crosses the boundary to the right. Inside the trusted zone there is only one box, the kernel, a few thousand lines of code that check every step. Two arrows leave the kernel: it accepts, and the theorem is proved from those axioms; or it rejects, no matter who wrote the proof."
     width="720"
     height="226"
@@ -338,7 +338,7 @@ lines, from more than seven hundred contributors.
 
 <figure>
   <img
-    src="/blog/comprobado-en-lean/linea-de-tiempo.en.svg"
+    src="/blog/demostraciones-comprobadas-por-maquina/linea-de-tiempo.en.svg"
     alt="Timeline from 1965 to 2026. Above, the three sources of distrust. In proofs by computer: the four colour theorem, proved in 1976 and checked in Coq in 2005. In hardware: the Pentium division bug, in 1994. In human referees: the Kepler conjecture, proved in 1998 and checked in 2014. Below, the systems: Automath in 1967, LCF in 1972, Mizar in 1973, Coq in 1984, Isabelle in 1986, Lean in 2013 and mathlib in 2017."
     width="760"
     height="264"
@@ -383,7 +383,7 @@ which generates millions of random requests, feeds them to both versions and com
 
 <figure>
   <img
-    src="/blog/comprobado-en-lean/cedar.en.svg"
+    src="/blog/demostraciones-comprobadas-por-maquina/cedar.en.svg"
     alt="Three boxes in a row. On the left, the properties, such as a forbid always overriding a permit. In the middle, the model of Cedar written in Lean, 1,673 lines long. On the right, the production code in Rust, 15,693 lines long. Between the properties and the model there is a solid line: this is proved, for every input. Between the model and the code there is a dashed line: they are compared on millions of random inputs, and agreeing on all of them is not a proof."
     width="760"
     height="136"
@@ -472,7 +472,7 @@ himself suggests asking of any Lean repository, especially one written by an AI.
 
 <figure>
   <img
-    src="/blog/comprobado-en-lean/grietas.en.svg"
+    src="/blog/demostraciones-comprobadas-por-maquina/grietas.en.svg"
     alt="The path from what you want to prove to the word accepted, in four boxes: the idea in prose, the statement in Lean, the proof in Lean and the kernel, which accepts. Below, in red, where each stretch can fail. Between the idea and the statement, crack 1: the statement says something else. In the proof, crack 2: shortcuts such as sorry, added axioms or native_decide. In the kernel, crack 3: a programming bug. And a dashed line joins the proof in Lean to the paper in prose, crack 4: the text may say something Lean has not checked."
     width="740"
     height="268"
@@ -493,7 +493,7 @@ def Fermat : Prop :=
 ```
 
 It looks like Fermat's Last Theorem. It's false, and
-[one line proves it](/blog/comprobado-en-lean/ejemplos/en/fermat.lean): Lean's natural numbers include zero,
+[one line proves it](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/fermat.lean): Lean's natural numbers include zero,
 and $0^3 + 0^3 = 0^3$. What's missing is the condition that all three numbers are positive. In this case the
 mistake soon comes to light, because nobody will manage to prove a false statement. The dangerous case is the
 opposite one: a statement that's true, provable, and doesn't say what we think it says.
@@ -511,7 +511,7 @@ theorem sort_sorts (l : List Nat) : (sort l).Pairwise (· ≤ ·) := by
 Lean accepts it without so much as a warning. The function always returns the empty list, and an empty list
 is sorted. The specification left out the other half: that the result should have the same elements as the
 input. Add that, and the cheating function no longer gets through. Lean asks for a proof that `l = []`, which
-is impossible for an arbitrary list ([ordenar.lean](/blog/comprobado-en-lean/ejemplos/en/ordenar.lean)).
+is impossible for an arbitrary list ([ordenar.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/ordenar.lean)).
 
 In a three-line example you can spot it. In research mathematics, understanding a statement may mean reading
 thousands of lines of definitions. And sometimes the gap is in plain sight and nobody looks: in October 2026,
@@ -564,7 +564,7 @@ It isn't a bug, because it leaves a record. You only have to ask about the axiom
 ```
 
 Each shortcut appears on the list by name. If `#print axioms` shows anything other than the three usual axioms,
-the theorem depends on it ([atajos.lean](/blog/comprobado-en-lean/ejemplos/en/atajos.lean)).
+the theorem depends on it ([atajos.lean](/blog/demostraciones-comprobadas-por-maquina/ejemplos/en/atajos.lean)).
 
 The trouble is that the command itself runs inside a project you didn't write, and in Lean a project can
 redefine almost anything, from the notation to the meaning of a symbol. For code you don't trust, the

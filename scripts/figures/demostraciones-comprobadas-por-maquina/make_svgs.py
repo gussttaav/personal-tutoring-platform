@@ -1,11 +1,11 @@
-"""BLOG-31 — Figures for the blog post `comprobado-en-lean`. Diagrams; the only numbers are the
+"""BLOG-31 — Figures for the blog post `demostraciones-comprobadas-por-maquina`. Diagrams; the only numbers are the
 cited ones listed in the MDX header comment.
 `portada` is the index card's cover only; it does not appear in the article.
-Run from this directory: python3 make_svgs.py ../../../public/blog/comprobado-en-lean
+Run from this directory: python3 make_svgs.py ../../../public/blog/demostraciones-comprobadas-por-maquina
 -> writes *.svg (es) and *.en.svg. Pure Python, no dependencies. Same style helpers as
 scripts/figures/ia-y-problema-de-la-parada/make_svgs.py.
 
-Every figure's aria-label is the `alt` of its <img> in content/blog/{es,en}/comprobado-en-lean.mdx,
+Every figure's aria-label is the `alt` of its <img> in content/blog/{es,en}/demostraciones-comprobadas-por-maquina.mdx,
 word for word: change one, change the other."""
 import sys, os
 
